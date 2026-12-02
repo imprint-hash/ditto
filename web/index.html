@@ -3,88 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ditto</title>
+<title>Ditto · Copy Trading Hub</title>
 <meta name="description" content="Copy a trader across chains in about two seconds, with no bot to run. Built on Reactive Network.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173a2e'/%3E%3Ctext x='16' y='25' font-size='24' text-anchor='middle' fill='%23e9efe4' font-family='Georgia'%3E%E3%80%83%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307120e'/%3E%3Ctext x='16' y='25' font-size='24' text-anchor='middle' fill='%2322d39a' font-family='Georgia'%3E%E3%80%83%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#"><span class="mark">〃</span> Ditto</a>
-  <nav><a href="#how">Who does what</a><a href="#ledger">Ledger</a><a href="#rules">Your rules</a><a href="https://github.com/imprint-hash/ditto" target="_blank" rel="noopener">Code</a></nav>
-  <span class="net">Base Sepolia → Lasna → Unichain Sepolia</span>
-</header>
-
-<main>
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">Cross-chain copy-trading on Reactive Network</p>
-    <h1>When they trade on Base,<br>you trade on Unichain.<br><em>About two seconds later.</em></h1>
-    <p class="lede">Copy-trading today means running a bot that watches the chain all day and holds your key. If it sleeps, you miss the trade. Ditto has no bot and no server: Reactive Network watches the wallet you follow, and your own vault copies the trade, inside your rules.</p>
-  </div>
-  <div class="try card">
-    <p class="try-title">Try it live</p>
-    <p class="try-sub">Make our test leader trade on Base Sepolia, then watch Ditto copy it on Unichain Sepolia.</p>
-    <button id="lead" type="button">Make the leader trade</button>
-    <ol id="steps" class="steps" aria-live="polite">
-      <li data-s="sent">Leader trades on Base</li>
-      <li data-s="seen">Reactive Network sees it on Lasna</li>
-      <li data-s="done">Ditto's vault decides on Unichain</li>
-    </ol>
-    <p id="trymsg" class="trymsg"></p>
-  </div>
-</section>
-
-<section class="stats" id="stats" aria-label="Totals"></section>
-
-<section id="how" class="how">
-  <h2>Who does what</h2>
-  <div class="lanes">
-    <div class="lane">
-      <p class="chain">Base Sepolia</p>
-      <p class="who">The leader</p>
-      <p>Trades on a pool. The pool emits <code>Swap</code> with the trader's address as an indexed topic.</p>
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="#"><span class="dm">〃</span><span>Ditto</span><small>Copy</small></a>
+    <nav class="menu">
+      <a href="#hub" class="on"><i>▦</i>Copy hub</a>
+      <a href="#leader"><i>◎</i>Lead trader</a>
+      <a href="#ledger"><i>≡</i>Ledger</a>
+      <a href="#how"><i>⇄</i>How it works</a>
+      <a href="https://github.com/imprint-hash/ditto" target="_blank" rel="noopener"><i>⌘</i>Code</a>
+    </nav>
+    <div class="chains">
+      <p class="lbl">Live on</p>
+      <p><span class="dot"></span>Base Sepolia <em>leader</em></p>
+      <p><span class="dot"></span>Reactive Lasna <em>watcher</em></p>
+      <p><span class="dot"></span>Unichain Sepolia <em>copies</em></p>
     </div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="lane hero-lane">
-      <p class="chain">Reactive Network (Lasna)</p>
-      <p class="who">DittoReactive</p>
-      <p>Subscribed to <b>only that trader's</b> swaps on that pool. <code>react()</code> reads the trade and asks the network for a callback to your vault.</p>
-    </div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="lane">
-      <p class="chain">Unichain Sepolia</p>
-      <p class="who">Your DittoVault</p>
-      <p>Checks it came from your reactive contract via Reactive's callback proxy, applies your rules, then copies the trade or records why it didn't.</p>
-    </div>
-  </div>
-  <p class="without"><b>Without Reactive</b> you would run a server that polls Base every block, keeps your private key online, and pays for uptime. Miss a block and you miss the trade. With Ditto the only always-on part is Reactive Network itself, and your key never leaves your wallet.</p>
-</section>
+    <p class="powered">Powered by <b>Reactive Network</b><br>No bot. No server holding keys.</p>
+  </aside>
 
-<section id="ledger" class="ledger-wrap">
-  <div class="ledger-head">
-    <h2>The ledger</h2>
-    <p class="note">Every trade the leader made, and what Ditto did underneath. 〃 means "same as above, at your size". Read straight from the three chains; refreshes every few seconds.</p>
-  </div>
-  <div class="ledger" id="ledgerRows" role="list"><p class="empty">Reading the chains…</p></div>
-</section>
+  <main class="main">
+    <header class="bar">
+      <div class="follow-chip">Following <b id="leaderShort">0xAb92…6d42</b> on Base</div>
+      <div class="bar-right">
+        <span class="net-pill">Testnet</span>
+        <button id="connect" class="btn ghost" type="button">Connect wallet</button>
+      </div>
+    </header>
 
-<section id="rules" class="rules">
-  <h2>Your rules, enforced by your vault</h2>
-  <ul class="rule-list">
-    <li><b>Size:</b> copy 50% of the leader's trade.</li>
-    <li><b>Cap:</b> never more than 100 dUSD (or 100 dETH) in one copy.</li>
-    <li><b>Price guard:</b> skip if your price would be more than 1% worse than the leader got. A copy never chases.</li>
-    <li><b>Pause:</b> one switch stops copying; the reactive side can also unsubscribe so nothing is charged.</li>
-    <li><b>Once only:</b> each leader trade is copied at most once.</li>
-    <li><b>Only Reactive:</b> the vault accepts calls only from Reactive's callback proxy, carrying your own reactive contract's address.</li>
-  </ul>
-  <div id="contracts" class="contracts"></div>
-  <p class="fine">Test networks and test tokens (dUSD, dETH) only. The pools are small constant-product pools we deployed on each testnet because public testnet pools are empty.</p>
-</section>
-</main>
+    <section id="hub" class="hero-row">
+      <div class="hero card glow">
+        <p class="kicker">Copy Trading Hub</p>
+        <h1>When they trade on Base, you trade on Unichain. About two seconds later.</h1>
+        <p class="sub">Copy-trading usually means a bot that watches the chain all day and holds your key. Ditto has neither: Reactive Network watches the trader, and your funds copy the trade inside your own rules.</p>
+        <div class="hero-stats">
+          <div><span>Copied volume</span><b id="sVol">—</b><small>dUSD</small></div>
+          <div><span>Copies made</span><b id="sCopies">—</b></div>
+          <div><span>Typical delay</span><b id="sLat">—</b></div>
+        </div>
+        <div class="hero-cta">
+          <button id="copyBtn" class="btn primary" type="button">Copy this trader</button>
+          <button id="lead" class="btn light" type="button">Make the leader trade</button>
+        </div>
+        <ol id="steps" class="steps" aria-live="polite" hidden>
+          <li data-s="sent">Leader trades on Base</li>
+          <li data-s="seen">Reactive sees it on Lasna</li>
+          <li data-s="done">Followers' copies land on Unichain</li>
+        </ol>
+        <p id="trymsg" class="trymsg"></p>
+      </div>
+      <div class="speed card">
+        <p class="kicker">Every second counts</p>
+        <p class="speed-big"><b id="sLat2">—</b><span>leader trade → copy</span></p>
+        <svg id="latChart" class="lat-chart" viewBox="0 0 300 110" preserveAspectRatio="none" aria-label="Delay of each copy"></svg>
+        <p class="speed-foot">Measured on-chain: block time of the copy minus block time of the leader's trade. Slowest so far <b id="sMax">—</b>.</p>
+      </div>
+    </section>
+
+    <section class="tiles" id="tiles"></section>
+
+    <section class="grid2">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div><p class="kicker">dETH price on the leader's pool</p><p class="big" id="pxNow">—</p></div>
+          <p class="legend"><span class="b"></span>leader buy <span class="s"></span>leader sell</p>
+        </div>
+        <svg id="pxChart" class="px-chart" viewBox="0 0 640 220" preserveAspectRatio="none" aria-label="Price over the leader's trades"></svg>
+      </div>
+      <div class="card ring-card">
+        <p class="kicker">Every decision</p>
+        <div class="ring-wrap"><svg id="ring" viewBox="0 0 120 120" aria-label="Copied vs skipped"></svg><div class="ring-mid"><b id="ringPct">—</b><span>copied</span></div></div>
+        <div id="decisions" class="decisions"></div>
+      </div>
+    </section>
+
+    <section id="leader" class="leader-row">
+      <div class="trader card">
+        <div class="trader-top">
+          <span class="avatar">BL</span>
+          <div><p class="tname">Base Leader</p><p class="tmeta"><span id="fslots">0/3</span> copiers · <span id="tcount">0</span> trades</p></div>
+          <button class="pill" type="button" data-open>Copy trades</button>
+        </div>
+        <svg id="bars" class="bars" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Leader's recent trades"></svg>
+        <div class="trader-stats">
+          <div><span>Buys</span><b id="tBuys">—</b></div>
+          <div><span>Sells</span><b id="tSells">—</b></div>
+          <div><span>Wallet</span><b><a id="tAddr" target="_blank" rel="noopener">—</a></b></div>
+        </div>
+      </div>
+      <div class="followers card">
+        <div class="card-head"><p class="kicker">Copiers</p><p class="muted small">Up to 3 at a time on this testnet hub</p></div>
+        <div id="followers" class="flist"></div>
+      </div>
+    </section>
+
+    <section id="ledger" class="card ledger-card">
+      <div class="card-head"><div><p class="kicker">The ledger</p><p class="muted small">Every trade the leader made and what each copier did underneath. 〃 means "same trade, at your size". Read straight from the three chains.</p></div></div>
+      <div id="ledgerRows" class="ledger"><p class="empty">Reading the chains…</p></div>
+    </section>
+
+    <section id="how" class="card how">
+      <p class="kicker">Who does what</p>
+      <div class="lanes">
+        <div class="lane"><p class="chain">Base Sepolia</p><p class="who">The leader</p><p>Trades on a pool. The pool emits <code>Swap</code> with the trader as an indexed topic.</p></div>
+        <div class="arrow">→</div>
+        <div class="lane hl"><p class="chain">Reactive Network · Lasna</p><p class="who">DittoReactive</p><p>Subscribed to <b>only that trader's</b> swaps. <code>react()</code> asks the network for a callback to the hub.</p></div>
+        <div class="arrow">→</div>
+        <div class="lane"><p class="chain">Unichain Sepolia</p><p class="who">DittoHub</p><p>Accepts only Reactive's proxy acting for its own reactive contract, then copies for each copier at their size, or records why not.</p></div>
+      </div>
+      <p class="without"><b>Without Reactive</b> you'd run a server polling Base every block with a private key online to sign on Unichain. Miss a block, miss the trade. Here the only always-on part is Reactive Network, and nobody holds your key.</p>
+      <div id="contracts" class="contracts"></div>
+    </section>
+    <p class="fine">Test networks and test tokens (dUSD, dETH) only. The pools are small constant-product pools deployed on each testnet because public testnet pools are empty.</p>
+  </main>
+</div>
+
+<aside id="panel" class="panel" aria-hidden="true">
+  <div class="panel-in">
+    <div class="panel-head"><button class="x" type="button" data-close aria-label="Close">←</button><p>Copy strategy</p><span></span></div>
+    <p class="ptitle">Base Leader <span class="tag">Unichain</span></p>
+    <div class="wallet-box">
+      <span class="wicon">◆</span>
+      <div><p id="wName">No wallet connected</p><p class="muted small" id="wBal">Connect MetaMask to Unichain Sepolia</p></div>
+      <button id="wAct" class="mini" type="button">Connect</button>
+    </div>
+    <div class="faucets"><button id="getUsd" class="link" type="button">Get 1,000 test dUSD</button><button id="getGas" class="link" type="button">Get test gas</button></div>
+
+    <div id="newBox">
+      <label class="fld"><span>Invest amount (dUSD)</span><span class="inp"><input id="amt" type="number" min="1" step="1" value="200"><button id="max" class="link" type="button">Max</button></span></label>
+      <label class="fld"><span>Copy size: <b id="sizeLbl">50%</b> of each trade</span><input id="size" type="range" min="10" max="100" step="10" value="50"></label>
+      <label class="fld"><span>Max per copy (dUSD)</span><span class="inp"><input id="cap" type="number" min="1" step="1" value="100"></span></label>
+      <label class="fld"><span>Price guard</span><select id="slip"><option value="50">Skip if 0.5% worse than the leader</option><option value="100" selected>Skip if 1% worse than the leader</option><option value="200">Skip if 2% worse than the leader</option></select></label>
+      <div class="rows"><p><span>Entry fee</span><b>0 (testnet)</b></p><p><span>Who can move your funds</span><b>only you</b></p><p><span>What can trigger a copy</span><b>Reactive, for this trader</b></p></div>
+      <button id="start" class="btn primary wide" type="button">Start copying</button>
+    </div>
+
+    <div id="mineBox" hidden>
+      <div class="mine">
+        <div><span>Value</span><b id="mValue">—</b></div>
+        <div><span>P/L</span><b id="mPnl">—</b></div>
+        <div><span>dUSD</span><b id="mB0">—</b></div>
+        <div><span>dETH</span><b id="mB1">—</b></div>
+        <div><span>Copies</span><b id="mCopies">—</b></div>
+        <div><span>Rules</span><b id="mRules">—</b></div>
+      </div>
+      <div class="two"><button id="pause" class="btn ghost" type="button">Pause</button><button id="leave" class="btn ghost" type="button">Withdraw all & stop</button></div>
+    </div>
+    <ol id="txSteps" class="txsteps"></ol>
+    <p id="pmsg" class="pmsg"></p>
+  </div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>

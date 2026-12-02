@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createWalletClient, http as viemHttp, encodeFunctionData, parseEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { baseSepolia } from "viem/chains";
+import { baseSepolia, unichainSepolia } from "viem/chains";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(DIR, "..", "web");
@@ -25,7 +25,16 @@ const T = {
   requested: "0x1d05974a7859a631bf23e7146810bec48ed117925b5fe25489a9fd257f0f488b",
   copied: "0x3e00e1660bd45372e9dcab316b10c425715c396f2dd2e43fa8d90b777f3efaf8",
   skipped: "0xadb7ed1447d449ad29c765baf8d49a1eebcefe4a4cc23cd0549b7e74c4426aaf",
+  hubSeen: "0xea9e12542e7da363c909db6804d70b95e5296601ae50288c65b22d0cccf54c1b",
+  hubCopied: "0xc5a23994eb7ea130116a6e5b643465301d7f2885f7a4d8b387f86d86813c9dee",
+  hubSkipped: "0x21d52073ba5817c66a392fb08a50cc3e9390b80f4e5f6bc951f45c72c7f25e81",
+  joined: "0x7073afa60b48e833a1a66ebb442bc8e0d19e9f3cc05f34bdcd1da22c8d87f275",
+  left: "0xc97a8bf3a3af557fe56cca51d77eeb41b7c07ea6f2d28390ba9d1841a0bf466d",
+  deposit: "0x74a132f462598ad738fcdf934a3f668aac78953afdb0c9fb953e16e07cca511c",
+  withdraw: "0x4a48cb98c5be023b78a0b3ec94107a01a0397b2e389d4b5f252aef518e633ec3",
 };
+const HUB = (ADDR.unichain.hub || "").toLowerCase();
+const OLD_VAULT = ADDR.unichain.retiredVault || ADDR.unichain.vault;
 const STEP = { base: 2000, lasna: 2000, unichain: 999 };
 
 // ---- chain reads -------------------------------------------------------------------------------
@@ -48,24 +57,32 @@ let state = (() => { try { return JSON.parse(fs.readFileSync(STATE, "utf8")); } 
 const save = () => { try { fs.writeFileSync(STATE, JSON.stringify(state)); } catch {} };
 
 async function scan(chain, address, topic0, onLog) {
+  const topics = Array.isArray(topic0) ? [topic0] : [topic0];
   const head = parseInt(await rpc(chain, "eth_blockNumber", []), 16);
   let from = state.from[chain];
   while (from <= head) {
     const to = Math.min(head, from + STEP[chain] - 1);
-    const logs = await rpc(chain, "eth_getLogs", [{ address, topics: [topic0], fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
+    const logs = await rpc(chain, "eth_getLogs", [{ address, topics, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
     for (const l of logs) await onLog(l);
     from = to + 1;
   }
   return head;
 }
 
+const decodeReason = (data, wordOffset) => {
+  const d = data.slice(2); const off = parseInt(d.slice(wordOffset * 64, wordOffset * 64 + 64), 16) * 2;
+  const n = parseInt(d.slice(off, off + 64), 16); return Buffer.from(d.slice(off + 64, off + 64 + n * 2), "hex").toString();
+};
+const addrOf = (topic) => "0x" + topic.slice(-40).toLowerCase();
+const ME = (ADDR.follower || "").toLowerCase();
+
 async function refresh() {
-  const tr = state.trades;
+  const tr = state.trades; state.followers ||= {};
   const leader = ADDR.leader.toLowerCase();
-  // Each scan restarts a few blocks back so late-indexed logs are never missed; the keys make it idempotent.
   const heads = {};
+  const res = (k, f, v) => { tr[k] = tr[k] || {}; tr[k].results = tr[k].results || {}; tr[k].results[f] = { ...(tr[k].results[f] || {}), ...v }; };
   heads.base = await scan("base", ADDR.base.pool, T.swap, async (l) => {
-    if ("0x" + l.topics[1].slice(-40) !== leader) return;
+    if (addrOf(l.topics[1]) !== leader) return;
     const [aIn, aOut, ts] = words(l.data);
     const k = BigInt(l.transactionHash).toString();
     tr[k] = { ...(tr[k] || {}), originTx: l.transactionHash, originBlock: parseInt(l.blockNumber, 16), side: BigInt(l.topics[2]) ? "buy" : "sell", leaderIn: units(aIn), leaderOut: units(aOut), originTs: Number(ts) };
@@ -74,30 +91,89 @@ async function refresh() {
     const w = words(l.data); const k = w[5].toString();
     tr[k] = { ...(tr[k] || {}), reactiveTx: l.transactionHash };
   });
-  heads.unichain = await scan("unichain", ADDR.unichain.vault, T.copied, async (l) => {
-    const k = BigInt(l.topics[1]).toString(); const w = words(l.data);
-    tr[k] = { ...(tr[k] || {}), result: "copied", copyTx: l.transactionHash, copyIn: units(w[3]), copyOut: units(w[4]), copyTs: Number(w[6]), latency: Number(w[7]) };
-  });
   const uFrom = state.from.unichain;
-  await scan("unichain", ADDR.unichain.vault, T.skipped, async (l) => {
-    const k = BigInt(l.topics[1]).toString(); const d = l.data.slice(2);
-    const off = parseInt(d.slice(0, 64), 16) * 2; const n = parseInt(d.slice(off, off + 64), 16);
-    const reason = Buffer.from(d.slice(off + 64, off + 64 + n * 2), "hex").toString();
-    const blk = await rpc("unichain", "eth_getBlockByNumber", [l.blockNumber, false]);
-    const copyTs = parseInt(blk.timestamp, 16);
-    tr[k] = { ...(tr[k] || {}), result: "skipped", reason, copyTx: l.transactionHash, copyTs, latency: tr[k]?.originTs ? Math.max(0, copyTs - tr[k].originTs) : null };
+  // The first single-follower vault (history before the hub existed).
+  heads.unichain = await scan("unichain", OLD_VAULT, [T.copied, T.skipped], async (l) => {
+    const k = BigInt(l.topics[1]).toString();
+    if (l.topics[0] === T.copied) {
+      const w = words(l.data);
+      tr[k] = { ...(tr[k] || {}), latency: Number(w[7]), copyTs: Number(w[6]) };
+      res(k, ME, { result: "copied", copyIn: units(w[3]), copyOut: units(w[4]), tx: l.transactionHash });
+    } else {
+      const blk = await rpc("unichain", "eth_getBlockByNumber", [l.blockNumber, false]); const ts = parseInt(blk.timestamp, 16);
+      tr[k] = { ...(tr[k] || {}), latency: tr[k]?.originTs ? Math.max(0, ts - tr[k].originTs) : tr[k]?.latency ?? null, copyTs: ts };
+      res(k, ME, { result: "skipped", reason: decodeReason(l.data, 0), tx: l.transactionHash });
+    }
   });
-  state.from = { base: Math.max(state.from.base, heads.base - 40), lasna: Math.max(state.from.lasna, heads.lasna - 40), unichain: Math.max(uFrom, heads.unichain - 60) };
+  // The hub: one TradeSeen per leader trade, then a Copied or Skipped per follower; plus follower membership and money.
+  if (HUB) {
+    state.from.hub ??= uFrom;
+    const saved = state.from.unichain; state.from.unichain = state.from.hub;
+    await scan("unichain", ADDR.unichain.hub, [T.hubSeen, T.hubCopied, T.hubSkipped, T.joined, T.left, T.deposit, T.withdraw], async (l) => {
+      const t0 = l.topics[0];
+      if (t0 === T.hubSeen) {
+        const k = BigInt(l.topics[1]).toString(); const w = words(l.data);
+        tr[k] = { ...(tr[k] || {}), latency: Number(w[4]), copyTs: Number(w[3]) + Number(w[4]), hubTx: l.transactionHash };
+      } else if (t0 === T.hubCopied) {
+        const k = BigInt(l.topics[2]).toString(); const w = words(l.data);
+        res(k, addrOf(l.topics[1]), { result: "copied", copyIn: units(w[1]), copyOut: units(w[2]), tx: l.transactionHash });
+      } else if (t0 === T.hubSkipped) {
+        const k = BigInt(l.topics[2]).toString();
+        res(k, addrOf(l.topics[1]), { result: "skipped", reason: decodeReason(l.data, 0), tx: l.transactionHash });
+      } else {
+        const f = addrOf(l.topics[1]); const F = (state.followers[f] ||= { address: f, dep0: 0, dep1: 0, joinedAt: null, active: false, events: [] });
+        const key = l.transactionHash + l.logIndex; if (F.events.includes(key)) return; F.events.push(key);
+        if (t0 === T.joined) { F.active = true; F.joinedBlock = parseInt(l.blockNumber, 16); }
+        if (t0 === T.left) F.active = false;
+        if (t0 === T.deposit || t0 === T.withdraw) {
+          const w = words(l.data); const asset = w[0] === 1n; const amt = units(w[1]) * (t0 === T.deposit ? 1 : -1);
+          if (asset) F.dep1 += amt; else F.dep0 += amt;
+        }
+      }
+    });
+    state.from.hub = state.from.unichain; state.from.unichain = saved;
+  }
+  state.from = { ...state.from, base: Math.max(state.from.base, heads.base - 40), lasna: Math.max(state.from.lasna, heads.lasna - 40), unichain: Math.max(uFrom, heads.unichain - 60), hub: Math.max(state.from.hub ?? 0, heads.unichain - 60) };
+  await readLive();
   state.updatedAt = Date.now();
   save();
 }
 
+// Live balances and rules for each follower, and the copy pool's price, straight from Unichain.
+const call = async (to, data) => rpc("unichain", "eth_call", [{ to, data }, "latest"]);
+const pad = (a) => a.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+async function readLive() {
+  const res0 = words(await call(ADDR.unichain.pool, "0x443cb4bc")); // reserve0()
+  const res1 = words(await call(ADDR.unichain.pool, "0x5a76f25e")); // reserve1()
+  state.price = res1[0] ? units(res0[0]) / units(res1[0]) : null;    // dUSD per dETH
+  if (!HUB) return;
+  for (const F of Object.values(state.followers)) {
+    if (!F.active) continue;
+    const [b0] = words(await call(ADDR.unichain.hub, "0x58a3cfa5" + pad(F.address)));
+    const [b1] = words(await call(ADDR.unichain.hub, "0x57761a95" + pad(F.address)));
+    const r = words(await call(ADDR.unichain.hub, "0x3c93c031" + pad(F.address)));
+    F.bal0 = units(b0); F.bal1 = units(b1);
+    F.rules = { sizeBps: Number(r[0]), maxSlippageBps: Number(r[1]), paused: r[2] === 1n, maxPerTrade: units(r[3]) };
+  }
+}
+
 function record() {
-  const rows = Object.values(state.trades).filter((r) => r.originTx).sort((a, b) => a.originTs - b.originTs || a.originBlock - b.originBlock);
-  const lat = rows.filter((r) => r.result === "copied").map((r) => r.latency).sort((a, b) => a - b);
+  const rows = Object.values(state.trades).filter((r) => r.originTx).sort((a, b) => a.originTs - b.originTs || a.originBlock - b.originBlock)
+    .map((r) => ({ ...r, results: Object.entries(r.results || {}).map(([follower, v]) => ({ follower, ...v })) }));
+  const lat = rows.filter((r) => r.results.some((x) => x.result === "copied") && r.latency != null).map((r) => r.latency).sort((a, b) => a - b);
+  const all = rows.flatMap((r) => r.results);
+  const price = state.price;
+  const followers = Object.values(state.followers || {}).filter((F) => F.active).map((F) => {
+    const value = (F.bal0 ?? 0) + (F.bal1 ?? 0) * (price || 0); const put = F.dep0 + F.dep1 * (price || 0);
+    return { address: F.address, bal0: F.bal0, bal1: F.bal1, rules: F.rules, value, deposited: put, pnl: value - put,
+      copies: all.filter((x) => x.follower === F.address && x.result === "copied").length };
+  });
+  const lastSide = rows.slice(-30).map((r) => ({ side: r.side, size: r.side === "buy" ? r.leaderIn : r.leaderOut, price: r.side === "buy" ? r.leaderIn / r.leaderOut : r.leaderOut / r.leaderIn, ts: r.originTs }));
   return {
-    updatedAt: state.updatedAt || null, addresses: ADDR, trades: rows,
-    summary: { trades: rows.length, copied: lat.length, skipped: rows.filter((r) => r.result === "skipped").length, pending: rows.filter((r) => !r.result).length,
+    updatedAt: state.updatedAt || null, addresses: ADDR, price, trades: rows, followers, leaderSeries: lastSide,
+    summary: { trades: rows.length, copies: all.filter((x) => x.result === "copied").length, skips: all.filter((x) => x.result === "skipped").length,
+      pending: rows.filter((r) => !r.results.length).length, followers: followers.length,
+      copiedVolume: all.filter((x) => x.result === "copied").reduce((a, x) => a + (rows.find((r) => r.results.includes(x))?.side === "buy" ? x.copyIn : x.copyOut || 0), 0),
       medianLatency: lat.length ? lat[Math.floor(lat.length / 2)] : null, maxLatency: lat.length ? lat[lat.length - 1] : null },
   };
 }
@@ -124,6 +200,25 @@ async function leaderTrade(ip) {
   return [200, { ok: true, tx: hash, side: buy ? "buy" : "sell", amount: units(amount), sentAt: now }];
 }
 
+// ---- a little Unichain Sepolia gas for new followers (only if a drip key is configured and funded) -------
+const dripKey = (() => { try { return fs.readFileSync(process.env.DITTO_DRIP_KEY || path.join(process.env.HOME, ".ditto", "drip.key"), "utf8").trim(); } catch { return null; } })();
+const dripWallet = dripKey ? createWalletClient({ account: privateKeyToAccount(dripKey), chain: unichainSepolia, transport: viemHttp(RPC.unichain) }) : null;
+const dripped = new Set(); let dripDay = { day: "", n: 0 };
+const DRIP = parseEther(process.env.DITTO_DRIP || "0.0003");
+async function drip(ip, address) {
+  if (!dripWallet) return [503, { error: "Gas drip is off. Get Unichain Sepolia ETH from a faucet, or bridge Sepolia ETH." }];
+  if (!/^0x[0-9a-fA-F]{40}$/.test(String(address))) return [400, { error: "bad address" }];
+  const a = address.toLowerCase(); const day = new Date().toISOString().slice(0, 10);
+  if (dripDay.day !== day) dripDay = { day, n: 0 };
+  if (dripped.has(a) || dripped.has(ip)) return [429, { error: "This wallet already got test gas." }];
+  if (dripDay.n >= 15) return [429, { error: "Today's test gas is used up." }];
+  const bal = BigInt(await rpc("unichain", "eth_getBalance", [a, "latest"]));
+  if (bal >= DRIP) return [200, { ok: true, note: "You already have enough test gas." }];
+  dripped.add(a); dripped.add(ip); dripDay.n++;
+  const hash = await dripWallet.sendTransaction({ to: a, value: DRIP });
+  return [200, { ok: true, tx: hash }];
+}
+
 // ---- http ---------------------------------------------------------------------------------------
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp" };
 const send = (res, code, body, type = "application/json") => { res.writeHead(code, { "content-type": type, "cache-control": "no-store" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
@@ -134,6 +229,11 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname === "/api/record") return send(res, 200, record());
     if (u.pathname === "/api/lead" && req.method === "POST") { const [c, b] = await leaderTrade(ip); return send(res, c, b); }
+    if (u.pathname === "/api/gas" && req.method === "POST") {
+      let body = ""; for await (const c of req) { body += c; if (body.length > 2000) break; }
+      let addr = null; try { addr = JSON.parse(body).address; } catch {}
+      const [c, b] = await drip(ip, addr); return send(res, c, b);
+    }
     if (u.pathname === "/api/health") return send(res, 200, { ok: true, updatedAt: state.updatedAt, trades: Object.keys(state.trades).length });
     const file = path.join(WEB, u.pathname === "/" ? "index.html" : path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, ""));
     if (!file.startsWith(WEB) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, { error: "not found" });
