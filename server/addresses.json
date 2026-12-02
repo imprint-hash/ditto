@@ -1,0 +1,28 @@
+{
+  "leader": "0xAb9253333077e200819E153D88F91C13E8AE6d42",
+  "follower": "0xa0f6DC5E53185691f900397745F08F99f9ffb9e1",
+  "base": {
+    "chainId": 84532,
+    "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
+    "dETH": "0xA1b74fB32b55e629f99C1fC7594405c344a743D1",
+    "pool": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f"
+  },
+  "lasna": {
+    "chainId": 5318007,
+    "reactive": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f",
+    "retiredReactive": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0"
+  },
+  "unichain": {
+    "chainId": 1301,
+    "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
+    "dETH": "0xD32f5636Fe0D255554b6792C722c1aacD146Ded4",
+    "pool": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577",
+    "vault": "0x8d1FA56519c3AD137408A4A2CBe4128c92F66074",
+    "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1"
+  },
+  "from": {
+    "base": 66477800,
+    "lasna": 9757613,
+    "unichain": 69364900
+  }
+}

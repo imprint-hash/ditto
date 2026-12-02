@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ditto</title>
+<meta name="description" content="Copy a trader across chains in about two seconds, with no bot to run. Built on Reactive Network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173a2e'/%3E%3Ctext x='16' y='25' font-size='24' text-anchor='middle' fill='%23e9efe4' font-family='Georgia'%3E%E3%80%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="mark">〃</span> Ditto</a>
+  <nav><a href="#how">Who does what</a><a href="#ledger">Ledger</a><a href="#rules">Your rules</a><a href="https://github.com/imprint-hash/ditto" target="_blank" rel="noopener">Code</a></nav>
+  <span class="net">Base Sepolia → Lasna → Unichain Sepolia</span>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Cross-chain copy-trading on Reactive Network</p>
+    <h1>When they trade on Base,<br>you trade on Unichain.<br><em>About two seconds later.</em></h1>
+    <p class="lede">Copy-trading today means running a bot that watches the chain all day and holds your key. If it sleeps, you miss the trade. Ditto has no bot and no server: Reactive Network watches the wallet you follow, and your own vault copies the trade, inside your rules.</p>
+  </div>
+  <div class="try card">
+    <p class="try-title">Try it live</p>
+    <p class="try-sub">Make our test leader trade on Base Sepolia, then watch Ditto copy it on Unichain Sepolia.</p>
+    <button id="lead" type="button">Make the leader trade</button>
+    <ol id="steps" class="steps" aria-live="polite">
+      <li data-s="sent">Leader trades on Base</li>
+      <li data-s="seen">Reactive Network sees it on Lasna</li>
+      <li data-s="done">Ditto's vault decides on Unichain</li>
+    </ol>
+    <p id="trymsg" class="trymsg"></p>
+  </div>
+</section>
+
+<section class="stats" id="stats" aria-label="Totals"></section>
+
+<section id="how" class="how">
+  <h2>Who does what</h2>
+  <div class="lanes">
+    <div class="lane">
+      <p class="chain">Base Sepolia</p>
+      <p class="who">The leader</p>
+      <p>Trades on a pool. The pool emits <code>Swap</code> with the trader's address as an indexed topic.</p>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="lane hero-lane">
+      <p class="chain">Reactive Network (Lasna)</p>
+      <p class="who">DittoReactive</p>
+      <p>Subscribed to <b>only that trader's</b> swaps on that pool. <code>react()</code> reads the trade and asks the network for a callback to your vault.</p>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="lane">
+      <p class="chain">Unichain Sepolia</p>
+      <p class="who">Your DittoVault</p>
+      <p>Checks it came from your reactive contract via Reactive's callback proxy, applies your rules, then copies the trade or records why it didn't.</p>
+    </div>
+  </div>
+  <p class="without"><b>Without Reactive</b> you would run a server that polls Base every block, keeps your private key online, and pays for uptime. Miss a block and you miss the trade. With Ditto the only always-on part is Reactive Network itself, and your key never leaves your wallet.</p>
+</section>
+
+<section id="ledger" class="ledger-wrap">
+  <div class="ledger-head">
+    <h2>The ledger</h2>
+    <p class="note">Every trade the leader made, and what Ditto did underneath. 〃 means "same as above, at your size". Read straight from the three chains; refreshes every few seconds.</p>
+  </div>
+  <div class="ledger" id="ledgerRows" role="list"><p class="empty">Reading the chains…</p></div>
+</section>
+
+<section id="rules" class="rules">
+  <h2>Your rules, enforced by your vault</h2>
+  <ul class="rule-list">
+    <li><b>Size:</b> copy 50% of the leader's trade.</li>
+    <li><b>Cap:</b> never more than 100 dUSD (or 100 dETH) in one copy.</li>
+    <li><b>Price guard:</b> skip if your price would be more than 1% worse than the leader got. A copy never chases.</li>
+    <li><b>Pause:</b> one switch stops copying; the reactive side can also unsubscribe so nothing is charged.</li>
+    <li><b>Once only:</b> each leader trade is copied at most once.</li>
+    <li><b>Only Reactive:</b> the vault accepts calls only from Reactive's callback proxy, carrying your own reactive contract's address.</li>
+  </ul>
+  <div id="contracts" class="contracts"></div>
+  <p class="fine">Test networks and test tokens (dUSD, dETH) only. The pools are small constant-product pools we deployed on each testnet because public testnet pools are empty.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

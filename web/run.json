@@ -1,0 +1,123 @@
+{
+  "generatedAt": 1796218451,
+  "addresses": {
+    "leader": "0xAb9253333077e200819E153D88F91C13E8AE6d42",
+    "follower": "0xa0f6DC5E53185691f900397745F08F99f9ffb9e1",
+    "base": {
+      "chainId": 84532,
+      "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
+      "dETH": "0xA1b74fB32b55e629f99C1fC7594405c344a743D1",
+      "pool": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f"
+    },
+    "lasna": {
+      "chainId": 5318007,
+      "reactive": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f",
+      "retiredReactive": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0"
+    },
+    "unichain": {
+      "chainId": 1301,
+      "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
+      "dETH": "0xD32f5636Fe0D255554b6792C722c1aacD146Ded4",
+      "pool": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577",
+      "vault": "0x8d1FA56519c3AD137408A4A2CBe4128c92F66074",
+      "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1"
+    }
+  },
+  "trades": [
+    {
+      "originTx": "0xcbec77d2282f0fed3ce986d345f865483be583645c12f4d66d5795afcd38ab65",
+      "originBlock": 66477907,
+      "side": "buy",
+      "leaderIn": 60.0,
+      "leaderOut": 0.01993602475666352,
+      "originTs": 1796217450,
+      "reactiveTx": "0x3072b15dc427a85305e199cf5f283ed75c5f1107e8276d13178047f0b183444b",
+      "result": "copied",
+      "copyTx": "0x9355c646ed547b11688c55ee830039051643c5c5fec4d8b7442d40dce1dff680",
+      "copyIn": 30.0,
+      "copyOut": 0.009969006090092816,
+      "copyTs": 1796217452,
+      "latency": 2
+    },
+    {
+      "originTx": "0x62aae59cbcd9570f40e13fdc48e667067c12906d6a9366106bc15f6dd461d1c6",
+      "originBlock": 66479499,
+      "side": "sell",
+      "leaderIn": 0.02,
+      "leaderOut": 59.831961621533935,
+      "originTs": 1796217768,
+      "reactiveTx": "0xf17714233b38c11061929b2ac12f8f9cd7aa1e126c24d22341f4f7c1707eb492",
+      "result": "copied",
+      "copyTx": "0x5e50396ef7abb1970cb6e9343295e4c1a4247b025eb2d2573ec08d90695818af",
+      "copyIn": 0.01,
+      "copyOut": 29.912990702691825,
+      "copyTs": 1796217770,
+      "latency": 2
+    },
+    {
+      "originTx": "0x3448387a7e236f4a4a227a13f02c9ab89d9232fe0e66e776e7d9c56a5577a9dd",
+      "originBlock": 66479580,
+      "side": "buy",
+      "leaderIn": 45.0,
+      "leaderOut": 0.014952765006029704,
+      "originTs": 1796217784,
+      "reactiveTx": "0xf69780e91b419e9be57a52a955c49ccdd168f085b472145e487c1c504bf2a6b0",
+      "result": "copied",
+      "copyTx": "0xe6074475a6638db76a73c11601fa6dcf8432a58981c9887792106429900a53e4",
+      "copyIn": 22.5,
+      "copyOut": 0.007476941060757169,
+      "copyTs": 1796217787,
+      "latency": 3
+    },
+    {
+      "originTx": "0xf6dbc27a3d14c35679a86b08c5209ab0dfd90f9a2e22e158d3ac4a2990c4083f",
+      "originBlock": 66479661,
+      "side": "buy",
+      "leaderIn": 250.0,
+      "leaderOut": 0.08298951786032413,
+      "originTs": 1796217801,
+      "reactiveTx": "0x92e9b990ffe036f37aed5c623c7239bdf313e89616a95abe4f502fa9d85f750c",
+      "result": "copied",
+      "copyTx": "0x31a5ba2333470f4d493ad825bc2dc29d7125956d4fac1f370a28c93f22b6b459",
+      "copyIn": 100.0,
+      "copyOut": 0.0332173186417183,
+      "copyTs": 1796217803,
+      "latency": 2
+    },
+    {
+      "originTx": "0x25fa063fdcf806a304edea902308c2bba256b65b8686dba0df55ee708a4ecfcf",
+      "originBlock": 66479838,
+      "side": "buy",
+      "leaderIn": 40.0,
+      "leaderOut": 0.0132655067702351,
+      "originTs": 1796217836,
+      "reactiveTx": "0xd5f5372cc12e23254413c46a3e2071faaf32e3493cce3bcb40bfef2d1395f229",
+      "result": "skipped",
+      "reason": "paused by follower",
+      "copyTx": "0x05534be13597506a694de2332c0cb22c634471efc0a2c1c28336f3d34944d09f",
+      "copyTs": 1796217838,
+      "latency": 2
+    },
+    {
+      "originTx": "0xb5272167d1567e57d9038b51300349c627e8b16c8ae7e3e28d281e29c6a14d6d",
+      "originBlock": 66480012,
+      "side": "buy",
+      "leaderIn": 40.0,
+      "leaderOut": 0.013261979018220656,
+      "originTs": 1796217871,
+      "reactiveTx": "0x4333affa142eb17789a5e9252e2ac022ed1aaf508a2ce8c5c3998cbe7fef3faa",
+      "result": "skipped",
+      "reason": "price moved too far",
+      "copyTx": "0x0e075c562d59c53e7bf4eb8506660838a1c571b44cf82519b1a86e97e539c96e",
+      "copyTs": 1796217873,
+      "latency": 2
+    }
+  ],
+  "summary": {
+    "trades": 6,
+    "copied": 4,
+    "skipped": 2,
+    "medianLatency": 2,
+    "maxLatency": 3
+  }
+}
