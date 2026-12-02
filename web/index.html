@@ -76,7 +76,7 @@
     <section class="grid2">
       <div class="card chart-card">
         <div class="card-head">
-          <div><p class="kicker">dETH price on the leader's pool</p><p class="big" id="pxNow">—</p></div>
+          <div><p class="kicker">dETH price · Uniswap v4 copy pool</p><p class="big" id="pxNow">—</p></div>
           <p class="legend"><span class="b"></span>leader buy <span class="s"></span>leader sell</p>
         </div>
         <svg id="pxChart" class="px-chart" viewBox="0 0 640 220" preserveAspectRatio="none" aria-label="Price over the leader's trades"></svg>
@@ -116,11 +116,11 @@
     <section id="how" class="card how">
       <p class="kicker">Who does what</p>
       <div class="lanes">
-        <div class="lane"><p class="chain">Base Sepolia + Ethereum Sepolia</p><p class="who">The leader</p><p>Trades on pools on either chain. Each pool emits <code>Swap</code> with the trader as an indexed topic.</p></div>
+        <div class="lane"><p class="chain">Base Sepolia + Ethereum Sepolia</p><p class="who">The leader</p><p>Trades on <b>Uniswap v4</b> on either chain, through a thin Ditto router that settles in Uniswap's PoolManager and emits <code>Swap</code> with the trader as an indexed topic (Uniswap's own event names the router, not the wallet).</p></div>
         <div class="arrow">→</div>
         <div class="lane hl"><p class="chain">Reactive Network · Lasna</p><p class="who">DittoReactive</p><p>One subscription per watched pool, each filtered to <b>only that trader</b>. <code>react()</code> sends the trade, with its origin chain and pool, to the hub.</p></div>
         <div class="arrow">→</div>
-        <div class="lane"><p class="chain">Unichain Sepolia</p><p class="who">DittoHub</p><p>Accepts only Reactive's proxy for its own reactive contract. Copies only markets that exist here (dETH from Base or Ethereum); a coin that isn't on Unichain is recorded as not copied and nobody's money moves.</p></div>
+        <div class="lane"><p class="chain">Unichain Sepolia</p><p class="who">DittoHub</p><p>Accepts only Reactive's proxy for its own reactive contract. Copies only markets that exist here (dETH from Base or Ethereum) by swapping on <b>Uniswap v4 on Unichain</b>, with the copier's price guard as the swap's minimum output. A coin that isn't on Unichain is recorded as not copied and nobody's money moves.</p></div>
       </div>
       <p class="without"><b>Without Reactive</b> you'd run a server polling Base every block with a private key online to sign on Unichain. Miss a block, miss the trade. Here the only always-on part is Reactive Network, and nobody holds your key.</p>
       <div id="contracts" class="contracts"></div>

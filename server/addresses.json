@@ -19,12 +19,14 @@
     "chainId": 1301,
     "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
     "dETH": "0xD32f5636Fe0D255554b6792C722c1aacD146Ded4",
-    "pool": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577",
-    "vault": "0x6FdE3fcBd181CF32680da24D69d1c63872CEbd22",
+    "pool": "0x41EC70970c98880BD3213878a6655b53D541C03F",
+    "vault": "0x6034edC25C583D3F70Cc7db3b30786e637350673",
     "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
     "retiredVault": "0x8d1FA56519c3AD137408A4A2CBe4128c92F66074",
-    "hub": "0x6FdE3fcBd181CF32680da24D69d1c63872CEbd22",
-    "hubV1": "0xD1dF982A1bDB0A533712C800A3EBc750f05CDCAF"
+    "hub": "0x6034edC25C583D3F70Cc7db3b30786e637350673",
+    "hubV1": "0xD1dF982A1bDB0A533712C800A3EBc750f05CDCAF",
+    "hubV2": "0x6FdE3fcBd181CF32680da24D69d1c63872CEbd22",
+    "oldPool": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577"
   },
   "ethereum": {
     "chainId": 11155111,
@@ -53,8 +55,41 @@
       "pool": "0x5de4Aa47fDbCC4167CCE34738Fa818985c670a14",
       "asset": "dMEME",
       "copied": false
+    },
+    {
+      "chain": "base",
+      "chainId": 84532,
+      "pool": "0xe7824CE34Ca33Da761db2e55bCDFA883840d6367",
+      "asset": "dETH",
+      "copied": true,
+      "venue": "Uniswap v4"
+    },
+    {
+      "chain": "ethereum",
+      "chainId": 11155111,
+      "pool": "0x9c1F331563BD53A34096B5D45622f03fB2053fdF",
+      "asset": "dETH",
+      "copied": true,
+      "venue": "Uniswap v4"
     }
   ],
+  "uniswapV4": {
+    "base": {
+      "poolManager": "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408",
+      "router": "0xe7824CE34Ca33Da761db2e55bCDFA883840d6367"
+    },
+    "ethereum": {
+      "poolManager": "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
+      "router": "0x9c1F331563BD53A34096B5D45622f03fB2053fdF"
+    },
+    "unichain": {
+      "poolManager": "0x00b036b58a818b1bc34d502d3fe730db729e62ac",
+      "router": "0x41EC70970c98880BD3213878a6655b53D541C03F",
+      "poolId": "0x2a02188b6338f977e4c17115c989113294ecb8d2f929c302e091c5537e90b8fe",
+      "stateView": "0xc199f1072a74d4e905aba1a84d9a45e2546b6222",
+      "quoteIsCurrency0": true
+    }
+  },
   "from": {
     "base": 66477800,
     "lasna": 9757613,

@@ -91,7 +91,7 @@ async function refresh() {
       if (addrOf(l.topics[1]) !== leader) return;
       const [aIn, aOut, ts] = words(l.data);
       const k = BigInt(l.transactionHash).toString();
-      tr[k] = { ...(tr[k] || {}), originTx: l.transactionHash, originChain: o.chain, asset: o.asset, originBlock: parseInt(l.blockNumber, 16), side: BigInt(l.topics[2]) ? "buy" : "sell", leaderIn: units(aIn), leaderOut: units(aOut), originTs: Number(ts) };
+      tr[k] = { ...(tr[k] || {}), originTx: l.transactionHash, originChain: o.chain, asset: o.asset, venue: o.venue || "Ditto test pool", originBlock: parseInt(l.blockNumber, 16), side: BigInt(l.topics[2]) ? "buy" : "sell", leaderIn: units(aIn), leaderOut: units(aOut), originTs: Number(ts) };
     });
   }
   // 2. Reactive Network's copy requests on Lasna (v1 contract and the multi-chain v2 contract).
@@ -111,7 +111,7 @@ async function refresh() {
       res(k, ME, { result: "skipped", reason: decodeReason(l.data, 0), tx: l.transactionHash });
     }
   });
-  const hubs = [ADDR.unichain.hubV1, ADDR.unichain.hub].filter(Boolean);
+  const hubs = [ADDR.unichain.hubV1, ADDR.unichain.hubV2, ADDR.unichain.hub].filter(Boolean);
   for (const h of hubs) {
     const current = h.toLowerCase() === HUB;
     await scan("unichain", h, [T.hubSeen, T.hubCopied, T.hubSkipped, T.notCopied, T.joined, T.left, T.deposit, T.withdraw], async (l) => {
@@ -150,9 +150,13 @@ async function refresh() {
 const call = async (to, data) => rpc("unichain", "eth_call", [{ to, data }, "latest"]);
 const pad = (a) => a.replace(/^0x/, "").toLowerCase().padStart(64, "0");
 async function readLive() {
-  const res0 = words(await call(ADDR.unichain.pool, "0x443cb4bc")); // reserve0()
-  const res1 = words(await call(ADDR.unichain.pool, "0x5a76f25e")); // reserve1()
-  state.price = res1[0] ? units(res0[0]) / units(res1[0]) : null;    // dUSD per dETH
+  // Price from the copy pool: Uniswap v4 StateView.getSlot0(poolId) -> sqrtPriceX96.
+  const v4 = ADDR.uniswapV4?.unichain;
+  if (v4?.poolId) {
+    const [sqrtP] = words(await call(v4.stateView, "0xc815641c" + v4.poolId.slice(2)));
+    const r = (Number(sqrtP) / 2 ** 96) ** 2; // currency1 per currency0
+    state.price = r ? (v4.quoteIsCurrency0 ? 1 / r : r) : null; // dUSD per dETH
+  }
   if (!HUB) return;
   for (const F of Object.values(state.followers)) {
     if (!F.active) continue;
@@ -205,7 +209,7 @@ async function leaderTrade(ip) {
   perIp.set(ip, now); lastTrade = now; today.n++;
   const buy = Math.random() < 0.7;
   const amount = buy ? parseEther(String(30 + Math.floor(Math.random() * 50))) : parseEther((0.01 + Math.floor(Math.random() * 3) / 100).toFixed(2));
-  const hash = await wallet.sendTransaction({ to: ADDR.base.pool, data: encodeFunctionData({ abi: POOL_ABI, functionName: "swap", args: [buy, amount, 0n, wallet.account.address] }) });
+  const hash = await wallet.sendTransaction({ to: ADDR.uniswapV4?.base?.router || ADDR.base.pool, data: encodeFunctionData({ abi: POOL_ABI, functionName: "swap", args: [buy, amount, 0n, wallet.account.address] }) });
   return [200, { ok: true, tx: hash, side: buy ? "buy" : "sell", amount: units(amount), sentAt: now }];
 }
 
