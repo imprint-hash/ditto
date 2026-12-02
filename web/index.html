@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="shell">
-  <aside class="side">
+  <aside class="side" id="side" aria-hidden="true">
     <a class="logo" href="#"><span class="dm">〃</span><span>Ditto</span><small>Copy</small></a>
     <nav class="menu">
       <a href="#hub" class="on"><i>▦</i>Copy hub</a>
@@ -32,6 +32,8 @@
 
   <main class="main">
     <header class="bar">
+      <button id="menuBtn" class="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu">☰</button>
+      <a class="logo top-logo" href="#"><span class="dm">〃</span><span>Ditto</span></a>
       <div class="follow-chip">Following <b id="leaderShort">0xAb92…6d42</b> on Base</div>
       <div class="bar-right">
         <span class="net-pill">Testnet</span>
@@ -162,6 +164,7 @@
   </div>
 </aside>
 <div id="scrim" class="scrim" hidden></div>
+<div id="sideScrim" class="scrim" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>

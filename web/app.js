@@ -219,4 +219,12 @@ $("#pause").addEventListener("click", guard(async () => { const p = !$("#pause")
 $("#leave").addEventListener("click", guard(async () => { await sendTx(REC.addresses.unichain.hub, "0x7865bc11", "Withdraw all and stop"); }));
 if (E) E.on?.("accountsChanged", (accs) => { wallet.address = accs[0] || null; refreshWallet(); });
 
+// left menu: hidden until the ☰ button is clicked
+const side = $("#side");
+function setSide(on) { side.classList.toggle("open", on); side.setAttribute("aria-hidden", on ? "false" : "true"); $("#menuBtn").setAttribute("aria-expanded", on ? "true" : "false"); $("#sideScrim").hidden = !on; }
+$("#menuBtn").addEventListener("click", () => setSide(!side.classList.contains("open")));
+$("#sideScrim").addEventListener("click", () => setSide(false));
+side.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setSide(false)));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setSide(false); close(); } });
+
 load(); setInterval(load, 2500);
