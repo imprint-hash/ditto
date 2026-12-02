@@ -225,3 +225,8 @@ input[type=range] { accent-color: var(--green); }
 .chip.base { background: rgba(0,82,255,.18); color: #7aa7ff; }
 .chip.eth { background: rgba(140,140,255,.16); color: #b7b4ff; }
 .chip.uni { background: rgba(255,0,122,.16); color: #ff7ab8; }
+
+/* ASCII field behind everything */
+.ascii-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+body > *:not(.ascii-bg):not(.scrim):not(.panel):not(.side) { position: relative; z-index: 1; }
+.card, .tile { backdrop-filter: blur(2px); }

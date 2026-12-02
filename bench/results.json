@@ -1,0 +1,663 @@
+{
+  "n": 30,
+  "at": "2026-12-02T23:14:55.871Z",
+  "summary": {
+    "trades": 30,
+    "ditto": {
+      "copied": 30,
+      "failed": 0,
+      "median": 2,
+      "p90": 3,
+      "worst": 3,
+      "mean": 2.43
+    },
+    "tunedBot": {
+      "copied": 30,
+      "failed": 0,
+      "median": 3,
+      "p90": 3,
+      "worst": 3,
+      "mean": 2.47
+    },
+    "basicBot": {
+      "copied": 30,
+      "failed": 0,
+      "median": 3,
+      "p90": 4,
+      "worst": 4,
+      "mean": 3.3
+    }
+  },
+  "rows": [
+    {
+      "originTx": "0xc2140ff2d198d848c2729e0c62dfded06a0c3118e3b19470ea951575a58e7ceb",
+      "i": 0,
+      "side": "buy",
+      "originBlock": 66653489,
+      "originTs": 1796252566,
+      "tuned": {
+        "tx": "0xea13460e594609145eb762345f4df54a5e0e8c8cefc10cac02c8602351c87758",
+        "ts": 1796252569,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0xb14392c3a30aeea07786cff7fc83a59e4890aa12ac738e9ed122bfc81bbd6819",
+        "ts": 1796252570,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x3c50bd38f073a18acefb6e1528d78d23ac89b34c9a5cf19db3a3735369464723"
+      }
+    },
+    {
+      "originTx": "0x05a5ca251c455148ecafec767a7c8eac6a29970e26a08f47482ef71c311ecaac",
+      "i": 1,
+      "side": "buy",
+      "originBlock": 66653603,
+      "originTs": 1796252589,
+      "basic": {
+        "tx": "0xde3c727e649c7d8ed0ade28dc3be4cad97dbff94a2887bcbb720a8d38fbb06e1",
+        "ts": 1796252592,
+        "latency": 3
+      },
+      "tuned": {
+        "tx": "0x089e5f27a4eff65992412f09585982a2ecd5e31099f57b39150c48265d3f5abe",
+        "ts": 1796252592,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x388ec18bed8679867c83738d976b9190c59487a1908aa11eb6f783109ec68097"
+      }
+    },
+    {
+      "originTx": "0x6cff2b9b7ba66dc2fe8305604213dbf9c99cd4cd41af94a5e06db40631fcc38a",
+      "i": 2,
+      "side": "buy",
+      "originBlock": 66653717,
+      "originTs": 1796252612,
+      "tuned": {
+        "tx": "0xd75fa993c7e5572ae29cbd2ac65d82ced5ec1d64b56dc171d37332e5886dfe6e",
+        "ts": 1796252615,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x41d2c6a425d8c82560c65d97c8b3ed660b193a4d0f953c39f4b95894e7df7aee",
+        "ts": 1796252616,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0xbe9ff1f3f5430cb1be25ba49e5c2959ad3d1a271b1a302819900b26df7c57a45"
+      }
+    },
+    {
+      "originTx": "0x648ed55fb1d23f82c3ce06ae86530faba40ba4a3cd11978a13f0f97d5bc73f27",
+      "i": 3,
+      "side": "sell",
+      "originBlock": 66653831,
+      "originTs": 1796252635,
+      "tuned": {
+        "tx": "0xb02bcf5bff93d9bacaad78f2e7d5898c4163ca723ba85a12ceaf1c704c74e0c5",
+        "ts": 1796252637,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0xc22a3d011ff8db2c05c888a387b5dbec0e6e67cbb8d31140023dc14854ae48e4",
+        "ts": 1796252639,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x702e2977590dfa4a03d9deeaee1df13ad2d2c49fa15e10e962c19b918e06b24a"
+      }
+    },
+    {
+      "originTx": "0xf2c3fa0b91c70c412ece38185877b9a13143cd964ceccd045cf604e0c5355b16",
+      "i": 4,
+      "side": "buy",
+      "originBlock": 66653945,
+      "originTs": 1796252657,
+      "tuned": {
+        "tx": "0xa8a9c0c3c3b1bcb2a26cb2ad33d765628441a3c3be8a8928a3c280cb8a501646",
+        "ts": 1796252660,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x15ec0a52830b1428655ed7a900bef052113ab8a281e82f8f0f912a15300f859a",
+        "ts": 1796252661,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0xe0ded1615721c62ef13621649695a0c5847190df69ee7dc7aee409574b94438e"
+      }
+    },
+    {
+      "originTx": "0x53fd639735460f275c347a0b6f1c4fb5b5d4d8a907793e3181775af0e8b64d96",
+      "i": 5,
+      "side": "buy",
+      "originBlock": 66654059,
+      "originTs": 1796252680,
+      "tuned": {
+        "tx": "0xb161e6c64229e923c939442fc999d6f800ab99b05e4c9e70c1bae07987005ad8",
+        "ts": 1796252683,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x48edafd91db3410e6645c1be047f8f0a8c193bd1bbb48f55aa3017c6afd80bee",
+        "ts": 1796252684,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0xa0eb9d21fd2c272da6ca9da3be226a3b3c4facf9fe14a7f1ec406a53a5a141fa"
+      }
+    },
+    {
+      "originTx": "0x7d54f8ded5deed611745c87271fedbbde2c2f6edcb7f339af833c107b3b2af7a",
+      "i": 6,
+      "side": "buy",
+      "originBlock": 66654172,
+      "originTs": 1796252703,
+      "tuned": {
+        "tx": "0xb9f63cac9590b16264439aa1ed1eb851675c38b448a2599365d3fccccabc41a2",
+        "ts": 1796252704,
+        "latency": 1
+      },
+      "basic": {
+        "tx": "0xaf520a24b6db2438ac1a752b0355a2a7ad70e1d4e98425998f82cb00669951d5",
+        "ts": 1796252706,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x65aa237bec85c1bea8fbe7afc49354e8128e6aa16dabfafd26f1b9bb05f629be"
+      }
+    },
+    {
+      "originTx": "0x30ac3b959e24e54cdb61852a7aba181ef2377b1056bfb32bdec9bd46062bcc14",
+      "i": 7,
+      "side": "sell",
+      "originBlock": 66654286,
+      "originTs": 1796252726,
+      "tuned": {
+        "tx": "0x98c92870decc2ecfb7e2f0c500ade3e26ee06a46c38296aac591ffa980fbe9ae",
+        "ts": 1796252728,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0xc0ba4d327e19fe6b7bdd54f7ffe9f2913c961c84346605857d4e39ee74d61c27",
+        "ts": 1796252729,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x3dc96faca9033c2aee80ec294cfe4bc5d13f31abc506130db5688bfe04164a00"
+      }
+    },
+    {
+      "originTx": "0x6e084902486d3e331f12367a326e09c97ab60f4d0a2fdf44d6ff8d2993fda462",
+      "i": 8,
+      "side": "buy",
+      "originBlock": 66654401,
+      "originTs": 1796252749,
+      "tuned": {
+        "tx": "0xab1d7dde478f8821143f727909c9683176c8d7303c5aed4a89c243f0f593ca69",
+        "ts": 1796252751,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0x882dae82cc0370a827d8bbc0e57c6351f775bb2937875034a46ee25566a9c69d",
+        "ts": 1796252752,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x46b32b1232b6ed4b5ef516fbe3da8e29814e8c5984e7745ffbec31a46db0a828"
+      }
+    },
+    {
+      "originTx": "0xcce7f6ca1e35b58f9882e1ddae49c39e4ab880594cf33b4644945886a322e912",
+      "i": 9,
+      "side": "buy",
+      "originBlock": 66654515,
+      "originTs": 1796252771,
+      "tuned": {
+        "tx": "0x236086c69619b93c482c5097315aba013d97d5de4efecc58a5e5d6453a58c0ec",
+        "ts": 1796252773,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0xdd6d7ee8e52d6bbf146b7d3c4d206f7f87150709b16d4ee418ff3913428a07e9",
+        "ts": 1796252774,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0xa0f72e17f5f1104ea126ee093e205784b278fbc45750fc78f02a064cfa390ec0"
+      }
+    },
+    {
+      "originTx": "0xf475949bed6b09a68e10c8913803f32bada1076abcc544e902a805df400728cd",
+      "i": 10,
+      "side": "buy",
+      "originBlock": 66654630,
+      "originTs": 1796252794,
+      "tuned": {
+        "tx": "0xcde1728ebd796c41f8cdb0eba07291386eca9f1f25aa6315e22c5937a84e7a6a",
+        "ts": 1796252797,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x83d383322441e7dd403148fc69419f3c24d83db7bb7e0afcb59f85d8c9e42e94",
+        "ts": 1796252798,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0xf3138ea222c5ba90064b8e7a5d3eba5e9d0d1a76af6caf713d7ed92047193384"
+      }
+    },
+    {
+      "originTx": "0x8eb996385e72cdb5d611478ab857509d0fce4e16f630cf706b700c24498837ca",
+      "i": 11,
+      "side": "sell",
+      "originBlock": 66654745,
+      "originTs": 1796252817,
+      "tuned": {
+        "tx": "0x6f90018552a7b2ca60a1851bbcd2cc39ad2ea7fe27c5bcdabee87b1bea14ea42",
+        "ts": 1796252820,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x9b551e03eedb1207fe4c0f01b19297953fee2a1998f893b3be958b270d50fb3f",
+        "ts": 1796252821,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0xe5588cd25eda932dc951f07c719f6a4d4d3e2da882244ecb68db5557159a62f2"
+      }
+    },
+    {
+      "originTx": "0x9b858a9ab7d8c74266006767c23cef434b812cf410e5ccf4efd478a0f8c244e1",
+      "i": 12,
+      "side": "buy",
+      "originBlock": 66654860,
+      "originTs": 1796252840,
+      "tuned": {
+        "tx": "0x1e6b5178bf6870265143c48db4aeff9835a229401a3c2e9dcdff379eb2f308c6",
+        "ts": 1796252843,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0xacfa70ed0d90f5bd6b04667edf4bdf75088191ece1d24ec23788928dd5d683a3",
+        "ts": 1796252844,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x0ed05eb2c9dd3b99bdb1ee983e6b3f430e777c97db430f17afad46cddd37c784"
+      }
+    },
+    {
+      "originTx": "0xefc5d1467113981a73f8f6166cb995e86dc6a10af3cfa51f90b9619d7ce72eb1",
+      "i": 13,
+      "side": "buy",
+      "originBlock": 66654974,
+      "originTs": 1796252863,
+      "tuned": {
+        "tx": "0x3c4a606771c620248005b972731e7c6192fafa13348116c41d9bbd462f4a9f38",
+        "ts": 1796252866,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x16b2605ce350620c1e63c7b3917d544f942826f6787db9e0c9295d3885179409",
+        "ts": 1796252866,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x0fa3b18e16e219ce87cc5c85657126ccca71442f5ca74ae20e50b97b8fc58ced"
+      }
+    },
+    {
+      "originTx": "0xc9d4c50b8fac0744047225c4994d7f993a3cd5fe9cf25bca2eb247863db0c731",
+      "i": 14,
+      "side": "buy",
+      "originBlock": 66655087,
+      "originTs": 1796252886,
+      "tuned": {
+        "tx": "0x22a1a786457b1a84c6828695e022abd6f9ab9b348195b757252c20c73ff19502",
+        "ts": 1796252888,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0xa06355343f3f22bbe4a9c6210b8d9f6c0b0f0e9f95b0e442ff9c9fe69ac1d61a",
+        "ts": 1796252889,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x5e5186a5c785ac4d26deca17d8842cd3d768ecab8457c8b05113875f649be5a0"
+      }
+    },
+    {
+      "originTx": "0x971ad7e0f3599cbf140b890e4619a96bfcea84d0f3076105a5abbcb611f38082",
+      "i": 15,
+      "side": "sell",
+      "originBlock": 66655200,
+      "originTs": 1796252908,
+      "tuned": {
+        "tx": "0x30f94a424555830b0b600f146af332ecdd1d1f6e08f6e1751e7708870cb4cd1d",
+        "ts": 1796252910,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0xc0301dc85aeab435789574fd760d9d386259a845ada51d314d432128e0aab82a",
+        "ts": 1796252911,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x5d53a49a3b58ae99b93bfd4b0f1579ff3a9814816770504af88fbf74e4660b80"
+      }
+    },
+    {
+      "originTx": "0xe714a8df44e5e4e29f41954175e17f8b0238fa578061a36c6f6a99c825fdfbe9",
+      "i": 16,
+      "side": "buy",
+      "originBlock": 66655314,
+      "originTs": 1796252931,
+      "tuned": {
+        "tx": "0xe72df87004f53c8b9444e924545c6659d4384071bb7edfe7e61c54dfd171f35c",
+        "ts": 1796252934,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x92d5c6111640077ed4b1136c2ebc2f712f7dd1d595e5b311ee0881277101adbb",
+        "ts": 1796252934,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x754161e7036b2a1a2331d7d18951697f7b241997fb72efb3616586ad3c99be10"
+      }
+    },
+    {
+      "originTx": "0x618c32c690b232041bc101b81cd4329acdab77c790862f02fed435ae73bfb379",
+      "i": 17,
+      "side": "buy",
+      "originBlock": 66655429,
+      "originTs": 1796252954,
+      "tuned": {
+        "tx": "0xd04cb165c15b6d29c6fd261184b2238c0a509e0df312c2126a7c30bddb224f2f",
+        "ts": 1796252957,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x5d5a15756d16cdb9144db9cc267a8ae4aa07f0a612eb9a4829d73d880b6145ca",
+        "ts": 1796252958,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x4494db60088ecd3d513c61278bf6bec782cce34d753485656dd9f5d84320d57f"
+      }
+    },
+    {
+      "originTx": "0xe73e1c0d7b0e910704fe569e343412047ca3eee5f20be40b1412ca4568f103fc",
+      "i": 18,
+      "side": "buy",
+      "originBlock": 66655543,
+      "originTs": 1796252977,
+      "basic": {
+        "tx": "0xad020e1641e504831bf8165944c8be5856bf1dbc0acae7ea0a13b8662b5f8be8",
+        "ts": 1796252979,
+        "latency": 2
+      },
+      "tuned": {
+        "tx": "0x3de5a87407a67443399b68e0f87ebfe2f6fa27741e5a9e2878bb4ba7ebb7fe36",
+        "ts": 1796252979,
+        "latency": 2
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0xfbd528c91b4eecc3fe13a4cb2cd8d9135693ec8160b2ed6f3861cfcc85faca80"
+      }
+    },
+    {
+      "originTx": "0x39e438b46da1984995f8bedcb5d5f99a7706a7521338006a6905c13212908a2a",
+      "i": 19,
+      "side": "sell",
+      "originBlock": 66655657,
+      "originTs": 1796253000,
+      "tuned": {
+        "tx": "0x2d0b2d3d24d1838a72425306a626c243bacef723ca0fc07355f62423aee55bd7",
+        "ts": 1796253002,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0x729f3303ac42cc6b5aea8b4008b26942e38e3479690efee46ac28e108bd454be",
+        "ts": 1796253003,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x6ae3aa7eb5f9ec7273c7e1670dd18a35788297374a2f53e214b3ce072e4f1c31"
+      }
+    },
+    {
+      "originTx": "0xa4b2adbb2989da572379a3fe4957751e17e58737792113758e90eec06a7937f4",
+      "i": 20,
+      "side": "buy",
+      "originBlock": 66655771,
+      "originTs": 1796253023,
+      "tuned": {
+        "tx": "0x1d696fae724b7749fa8ec2024a71e1bfd9cf968e3b36da412f43402bf411a201",
+        "ts": 1796253024,
+        "latency": 1
+      },
+      "basic": {
+        "tx": "0xf3c4f0c5843a790ca394626efdf9970070a633f8fc4a73e2e78dfdb6a57d48fa",
+        "ts": 1796253026,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0xd91e653e2d1ece56428934f8058f5a6bfd8d8dfff340682a6470400cee1a3e40"
+      }
+    },
+    {
+      "originTx": "0x27482903470a1eff8adff1bb94268a598d8ea1fffdcefb4192f8fd082e503aba",
+      "i": 21,
+      "side": "buy",
+      "originBlock": 66655885,
+      "originTs": 1796253045,
+      "tuned": {
+        "tx": "0xba2786fcff1c4d25312c32b5445f1291d2f7c7b19bfe2294a9533b5ec9ff9071",
+        "ts": 1796253048,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x64a70e96c51334ef96ddb67da5065f831024ac0d7d66a3a80526c70fe8b5ff9d",
+        "ts": 1796253049,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x998d7ba87b7e70cdcb3d654d50579dbe896fa211cd7c5176597a1f2c5f6085ab"
+      }
+    },
+    {
+      "originTx": "0x07e18ffcaf5c4bef07573df3af36f5d863a132d4f7a815d53e5d7fb1da6d5d1b",
+      "i": 22,
+      "side": "buy",
+      "originBlock": 66655999,
+      "originTs": 1796253068,
+      "tuned": {
+        "tx": "0x4b82f0cc80fa55fa6971c0efb2723474be27b238f8436d1865c6e3222437df09",
+        "ts": 1796253070,
+        "latency": 2
+      },
+      "basic": {
+        "tx": "0x124589b00d1539053ffc66a449cda2b5f76f7cafe62a74ef904fa10bd7fd0b2b",
+        "ts": 1796253071,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x7ddcaf726a0d3c9a7a73484c24083fff2ab1a3abc4290cc476ab5fccb287bb29"
+      }
+    },
+    {
+      "originTx": "0x2ad90c420b548a09319da0030e84d44eb12fa4659b5bea8988a8afeac80887cb",
+      "i": 23,
+      "side": "sell",
+      "originBlock": 66656113,
+      "originTs": 1796253091,
+      "tuned": {
+        "tx": "0x7061c79458c73d3a7334772427a204e3dae182660159a5bc053d6699056ffdbb",
+        "ts": 1796253094,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x8310c1bbc0410919386925ef9117d36d4902d08f8d1d42fa105fe39efb2b2d6c",
+        "ts": 1796253094,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x33265910c59b4c9e95514cccb86738f8a23732501e2b794a05fb1c915e2ed43d"
+      }
+    },
+    {
+      "originTx": "0x366fcac204a7ff64a6d4e261abf33df09a8e135fda701e9e630d2c0d0e7a5989",
+      "i": 24,
+      "side": "buy",
+      "originBlock": 66656228,
+      "originTs": 1796253114,
+      "tuned": {
+        "tx": "0x4e6ce5e0268e46df143ac8adbd731f781897e1dd94ca1eb76de0dedd7b463a57",
+        "ts": 1796253117,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0xdb4f9b7bf6b65f90edcc579cccf884d03110383df4b3c65ecabc0d5be221003a",
+        "ts": 1796253118,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0xcf63e7f2691ebd978aa6adaac9afecc60d0ec5c3caec44546584fd1161b6069b"
+      }
+    },
+    {
+      "originTx": "0x9480e1f1a34d8877f43d5e26ec64772fec2a10048bff2e716ba2c2c775aff26c",
+      "i": 25,
+      "side": "buy",
+      "originBlock": 66656342,
+      "originTs": 1796253137,
+      "tuned": {
+        "tx": "0x280492f12238d6c5f6a0bac3150ac63121a1b51d641cd8a9157bcc19f0271157",
+        "ts": 1796253138,
+        "latency": 1
+      },
+      "basic": {
+        "tx": "0x1e4380e00dc1ac58792548ba5c16a4183c0eeaf58e6571310c49a25bc5ffad3e",
+        "ts": 1796253139,
+        "latency": 2
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x819deb0262e5206b66b8d5391b90c18314dad3a0d3ffffd88876ca3d18f0f6cb"
+      }
+    },
+    {
+      "originTx": "0x247494cba8432aff8ddbd9bf4ee5f554c7641046f004c02fd3e0f27eebecfcf0",
+      "i": 26,
+      "side": "buy",
+      "originBlock": 66656455,
+      "originTs": 1796253159,
+      "basic": {
+        "tx": "0x5e2fdf89805b25268c597c6bf75de1cf16e86ce7bfb6c888adccd25d1f9ddd4b",
+        "ts": 1796253161,
+        "latency": 2
+      },
+      "tuned": {
+        "tx": "0xb8a1ee25e9aa35f726e86b97ae0c0de4a5cc6190b1705f3163c5342e2536bc2c",
+        "ts": 1796253161,
+        "latency": 2
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x158724fe9440d934bb7134f78e97433dff58e1bd8cb2968ba5ad95ad13210fdc"
+      }
+    },
+    {
+      "originTx": "0x4fdee6472d0f893a81e7cc94b889a7056328a7548da1c7845173925ffb65c353",
+      "i": 27,
+      "side": "sell",
+      "originBlock": 66656569,
+      "originTs": 1796253182,
+      "tuned": {
+        "tx": "0x648c25924eed4cf46a44621c33f8dfa714772df41b6e51d858cc83df8afc1c9e",
+        "ts": 1796253185,
+        "latency": 3
+      },
+      "basic": {
+        "tx": "0x915a3b94a571680ae611a2703e484446841e5daf4cb0471b2ce33fc7d3502c2d",
+        "ts": 1796253186,
+        "latency": 4
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x1ca48d7e16ad9f5d356c091b117c64662613e2343daecafd0343ca151512fc32"
+      }
+    },
+    {
+      "originTx": "0x240a8122d6fadbdfd076dcdb08c692cffb6424023560b0297efd21cf9a673e44",
+      "i": 28,
+      "side": "buy",
+      "originBlock": 66656684,
+      "originTs": 1796253205,
+      "basic": {
+        "tx": "0x44bd4259802ee8d88ae67599ce5e09efd0be47da53318b1a4a59fd2fccb96926",
+        "ts": 1796253208,
+        "latency": 3
+      },
+      "tuned": {
+        "tx": "0x5f3452600a43cb83318efba029807a3fb72b6bc3a251b8187e8690d6a35eedb2",
+        "ts": 1796253208,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 2,
+        "tx": "0x243df479e7175082487ac3ab1dfbf7bcf05666145f1a5c19e4dcc3e3af72535e"
+      }
+    },
+    {
+      "originTx": "0x34a6e37f0e70e20537c637b875740684e65a932ae3f3e6e34fa2f0c15ef510ca",
+      "i": 29,
+      "side": "buy",
+      "originBlock": 66656799,
+      "originTs": 1796253228,
+      "basic": {
+        "tx": "0x68f119c0a368acbb220ac10de5b99ac8ce87ce70de229cfd8641463ccf261718",
+        "ts": 1796253231,
+        "latency": 3
+      },
+      "tuned": {
+        "tx": "0x88d2910b15ab07bbb24a2b321a5014972f3d25034048fb73de9391e2cf9f3e65",
+        "ts": 1796253231,
+        "latency": 3
+      },
+      "ditto": {
+        "latency": 3,
+        "tx": "0x5f75a23b5b1a52af331509685be85e21a0af748d82de6fc634ed82dbf9a96874"
+      }
+    }
+  ]
+}
