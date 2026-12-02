@@ -98,9 +98,10 @@ function ledger(rec) {
     const copies = r.results.map((c) => c.result === "copied"
       ? `<div class="copyline"><span class="dmk">〃 〃</span>${esc(short(c.follower))} with ${small(c.copyIn)} ${tokIn} → ${small(c.copyOut)} ${tokOut}<a href="${X.uni(c.tx)}" target="_blank" rel="noopener">Unichain tx</a></div>`
       : `<div class="copyline skip"><span class="dmk">✕</span>${esc(short(c.follower))} not copied: <span class="why">${esc(c.reason)}</span><a href="${X.uni(c.tx)}" target="_blank" rel="noopener">Unichain tx</a></div>`).join("")
+      || (r.unwatched ? `<div class="copyline skip">Made while setting up, before Ditto watched this pool. Nothing to copy.</div>` : "")
       || (r.notCopied ? `<div class="copyline skip"><span class="dmk">✕</span>Nobody copied: <span class="why">${esc(asset)} is ${esc(r.notCopied).replace("this chain", "Unichain")}</span>, so no money moved${r.hubTx ? `<a href="${X.uni(r.hubTx)}" target="_blank" rel="noopener">Unichain tx</a>` : ""}</div>`
       : `<div class="copyline skip">${r.reactiveTx ? "Reactive asked for the copy, landing on Unichain…" : "Waiting for Reactive Network…"}</div>`);
-    const badge = r.results.length || r.notCopied ? `<span class="badge ok">${r.latency ?? "?"} s</span>` : `<span class="badge wait">on its way</span>`;
+    const badge = r.unwatched ? `<span class="badge wait">setup</span>` : r.results.length || r.notCopied ? `<span class="badge ok">${r.latency ?? "?"} s</span>` : `<span class="badge wait">on its way</span>`;
     const fresh = !first && !seen.has(r.originTx) ? " fresh" : "";
     return `<div class="entry${fresh}"><span class="when">${esc(time(r.originTs))}</span>
       <div class="lead"><span class="chip ${r.originChain === "ethereum" ? "eth" : "base"}">${chainName}</span>${r.venue === "Uniswap v4" ? `<span class="chip uni">Uniswap v4</span>` : ""} Leader <b class="${r.side}">${r.side === "buy" ? "bought" : "sold"}</b> with ${small(r.leaderIn)} ${tokIn} → ${small(r.leaderOut)} ${tokOut}<a href="${otx}" target="_blank" rel="noopener">${chainName} tx</a>${r.reactiveTx ? `<a href="${X.lasna(r.reactiveTx)}" target="_blank" rel="noopener">Lasna tx</a>` : ""}</div>
