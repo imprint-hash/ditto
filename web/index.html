@@ -24,6 +24,7 @@
     <div class="chains">
       <p class="lbl">Live on</p>
       <p><span class="dot"></span>Base Sepolia <em>leader</em></p>
+      <p><span class="dot"></span>Ethereum Sepolia <em>leader</em></p>
       <p><span class="dot"></span>Reactive Lasna <em>watcher</em></p>
       <p><span class="dot"></span>Unichain Sepolia <em>copies</em></p>
     </div>
@@ -34,7 +35,7 @@
     <header class="bar">
       <button id="menuBtn" class="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu">☰</button>
       <a class="logo top-logo" href="#"><span class="dm">〃</span><span>Ditto</span></a>
-      <div class="follow-chip">Following <b id="leaderShort">0xAb92…6d42</b> on Base</div>
+      <div class="follow-chip">Following <b id="leaderShort">0xAb92…6d42</b> on Base + Ethereum</div>
       <div class="bar-right">
         <span class="net-pill">Testnet</span>
         <button id="connect" class="btn ghost" type="button">Connect wallet</button>
@@ -44,7 +45,7 @@
     <section id="hub" class="hero-row">
       <div class="hero card glow">
         <p class="kicker">Copy Trading Hub</p>
-        <h1>When they trade on Base, you trade on Unichain. About two seconds later.</h1>
+        <h1>When they trade on Base or Ethereum, you trade on Unichain. Seconds later.</h1>
         <p class="sub">Copy-trading usually means a bot that watches the chain all day and holds your key. Ditto has neither: Reactive Network watches the trader, and your funds copy the trade inside your own rules.</p>
         <div class="hero-stats">
           <div><span>Copied volume</span><b id="sVol">—</b><small>dUSD</small></div>
@@ -56,7 +57,7 @@
           <button id="lead" class="btn light" type="button">Make the leader trade</button>
         </div>
         <ol id="steps" class="steps" aria-live="polite" hidden>
-          <li data-s="sent">Leader trades on Base</li>
+          <li data-s="sent">Leader trades</li>
           <li data-s="seen">Reactive sees it on Lasna</li>
           <li data-s="done">Followers' copies land on Unichain</li>
         </ol>
@@ -115,11 +116,11 @@
     <section id="how" class="card how">
       <p class="kicker">Who does what</p>
       <div class="lanes">
-        <div class="lane"><p class="chain">Base Sepolia</p><p class="who">The leader</p><p>Trades on a pool. The pool emits <code>Swap</code> with the trader as an indexed topic.</p></div>
+        <div class="lane"><p class="chain">Base Sepolia + Ethereum Sepolia</p><p class="who">The leader</p><p>Trades on pools on either chain. Each pool emits <code>Swap</code> with the trader as an indexed topic.</p></div>
         <div class="arrow">→</div>
-        <div class="lane hl"><p class="chain">Reactive Network · Lasna</p><p class="who">DittoReactive</p><p>Subscribed to <b>only that trader's</b> swaps. <code>react()</code> asks the network for a callback to the hub.</p></div>
+        <div class="lane hl"><p class="chain">Reactive Network · Lasna</p><p class="who">DittoReactive</p><p>One subscription per watched pool, each filtered to <b>only that trader</b>. <code>react()</code> sends the trade, with its origin chain and pool, to the hub.</p></div>
         <div class="arrow">→</div>
-        <div class="lane"><p class="chain">Unichain Sepolia</p><p class="who">DittoHub</p><p>Accepts only Reactive's proxy acting for its own reactive contract, then copies for each copier at their size, or records why not.</p></div>
+        <div class="lane"><p class="chain">Unichain Sepolia</p><p class="who">DittoHub</p><p>Accepts only Reactive's proxy for its own reactive contract. Copies only markets that exist here (dETH from Base or Ethereum); a coin that isn't on Unichain is recorded as not copied and nobody's money moves.</p></div>
       </div>
       <p class="without"><b>Without Reactive</b> you'd run a server polling Base every block with a private key online to sign on Unichain. Miss a block, miss the trade. Here the only always-on part is Reactive Network, and nobody holds your key.</p>
       <div id="contracts" class="contracts"></div>

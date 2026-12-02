@@ -7,7 +7,7 @@ const small = (v) => (v == null ? "—" : Math.abs(v) >= 1 ? fmt(v, 2) : Number(
 const short = (a) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "—");
 const time = (ts) => new Date(ts * 1000).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const X = {
-  base: (h) => `https://sepolia.basescan.org/tx/${h}`, lasna: (h) => `https://lasna.reactscan.net/tx/${h}`, uni: (h) => `https://sepolia.uniscan.xyz/tx/${h}`,
+  base: (h) => `https://sepolia.basescan.org/tx/${h}`, ethereum: (h) => `https://sepolia.etherscan.io/tx/${h}`, lasna: (h) => `https://lasna.reactscan.net/tx/${h}`, uni: (h) => `https://sepolia.uniscan.xyz/tx/${h}`,
   baseA: (a) => `https://sepolia.basescan.org/address/${a}`, lasnaA: (a) => `https://lasna.reactscan.net/address/${a}`, uniA: (a) => `https://sepolia.uniscan.xyz/address/${a}`,
 };
 let REC = null; let seen = new Set(); let first = true; let pendingTx = null; let pendingAt = 0;
@@ -22,17 +22,18 @@ function render(rec) {
   $("#sLat2").textContent = s.medianLatency == null ? "—" : `${s.medianLatency} s`;
   $("#sMax").textContent = s.maxLatency == null ? "—" : `${s.maxLatency} s`;
   const buys = rec.trades.filter((t) => t.side === "buy").length;
+  const onEth = rec.trades.filter((t) => t.originChain === "ethereum").length;
   $("#tiles").innerHTML = [
-    ["Leader trades", rec.trades.length, `${buys} buys · ${rec.trades.length - buys} sells`, "Base"],
+    ["Leader trades", rec.trades.length, `${rec.trades.length - onEth} on Base · ${onEth} on Ethereum`, "2 chains"],
     ["Copiers", `${s.followers}/3`, "each with their own funds", "Unichain"],
-    ["Skipped by rules", s.skips, "paused, price guard, no funds", "Safety"],
+    ["Not copied", s.skips + (s.notCopied || 0), `${s.skips} by a copier's rule · ${s.notCopied || 0} coin not on Unichain`, "Safety"],
     ["dETH price", rec.price ? fmt(rec.price, 0) : "—", "dUSD on the copy pool", "Live"],
   ].map(([t, v, sub, tag]) => `<div class="tile"><div class="t-top"><span>${esc(t)}</span><em>${esc(tag)}</em></div><b>${esc(v)}</b><small>${esc(sub)}</small></div>`).join("");
   $("#tcount").textContent = rec.trades.length; $("#fslots").textContent = `${s.followers}/3`;
   $("#tBuys").textContent = buys; $("#tSells").textContent = rec.trades.length - buys;
   $("#tAddr").textContent = short(a.leader); $("#tAddr").href = X.baseA(a.leader);
   latChart(rec.trades); pxChart(rec.leaderSeries); ring(s); bars(rec.leaderSeries);
-  $("#decisions").innerHTML = [["Copied", s.copies], ["Skipped by a rule", s.skips], ["Waiting on testnets", s.pending]].map(([l, v]) => `<p><span>${l}</span><b>${v}</b></p>`).join("");
+  $("#decisions").innerHTML = [["Copied", s.copies], ["Skipped by a copier's rule", s.skips], ["Coin not on Unichain", s.notCopied || 0], ["Waiting on testnets", s.pending]].map(([l, v]) => `<p><span>${l}</span><b>${v}</b></p>`).join("");
   followers(rec); ledger(rec); contracts(a); mine(rec); tracking(rec);
 }
 
@@ -61,7 +62,7 @@ function pxChart(series) {
 }
 
 function ring(s) {
-  const tot = s.copies + s.skips; const pct = tot ? s.copies / tot : 0; const C = 2 * Math.PI * 48;
+  const tot = s.copies + s.skips + (s.notCopied || 0); const pct = tot ? s.copies / tot : 0; const C = 2 * Math.PI * 48;
   $("#ring").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,95,109,.35)" stroke-width="12"/>
     <circle cx="60" cy="60" r="48" fill="none" stroke="#22d39a" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}"/>
     <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(34,211,154,.15)" stroke-width="4"/>`;
@@ -90,22 +91,26 @@ function followers(rec) {
 function ledger(rec) {
   const rows = [...rec.trades].reverse();
   $("#ledgerRows").innerHTML = rows.length ? rows.map((r) => {
-    const tokIn = r.side === "buy" ? "dUSD" : "dETH", tokOut = r.side === "buy" ? "dETH" : "dUSD";
+    const asset = r.asset || "dETH";
+    const tokIn = r.side === "buy" ? "dUSD" : asset, tokOut = r.side === "buy" ? asset : "dUSD";
+    const chainName = r.originChain === "ethereum" ? "Ethereum" : "Base";
+    const otx = (r.originChain === "ethereum" ? X.ethereum : X.base)(r.originTx);
     const copies = r.results.map((c) => c.result === "copied"
       ? `<div class="copyline"><span class="dmk">〃 〃</span>${esc(short(c.follower))} with ${small(c.copyIn)} ${tokIn} → ${small(c.copyOut)} ${tokOut}<a href="${X.uni(c.tx)}" target="_blank" rel="noopener">Unichain tx</a></div>`
       : `<div class="copyline skip"><span class="dmk">✕</span>${esc(short(c.follower))} not copied: <span class="why">${esc(c.reason)}</span><a href="${X.uni(c.tx)}" target="_blank" rel="noopener">Unichain tx</a></div>`).join("")
-      || `<div class="copyline skip">${r.reactiveTx ? "Reactive asked for the copy, landing on Unichain…" : "Waiting for Reactive Network…"}</div>`;
-    const badge = r.results.length ? `<span class="badge ok">${r.latency ?? "?"} s</span>` : `<span class="badge wait">on its way</span>`;
+      || (r.notCopied ? `<div class="copyline skip"><span class="dmk">✕</span>Nobody copied: <span class="why">${esc(asset)} is ${esc(r.notCopied).replace("this chain", "Unichain")}</span>, so no money moved${r.hubTx ? `<a href="${X.uni(r.hubTx)}" target="_blank" rel="noopener">Unichain tx</a>` : ""}</div>`
+      : `<div class="copyline skip">${r.reactiveTx ? "Reactive asked for the copy, landing on Unichain…" : "Waiting for Reactive Network…"}</div>`);
+    const badge = r.results.length || r.notCopied ? `<span class="badge ok">${r.latency ?? "?"} s</span>` : `<span class="badge wait">on its way</span>`;
     const fresh = !first && !seen.has(r.originTx) ? " fresh" : "";
     return `<div class="entry${fresh}"><span class="when">${esc(time(r.originTs))}</span>
-      <div class="lead">Leader <b class="${r.side}">${r.side === "buy" ? "bought" : "sold"}</b> with ${small(r.leaderIn)} ${tokIn} → ${small(r.leaderOut)} ${tokOut}<a href="${X.base(r.originTx)}" target="_blank" rel="noopener">Base tx</a>${r.reactiveTx ? `<a href="${X.lasna(r.reactiveTx)}" target="_blank" rel="noopener">Lasna tx</a>` : ""}</div>
+      <div class="lead"><span class="chip ${r.originChain === "ethereum" ? "eth" : "base"}">${chainName}</span> Leader <b class="${r.side}">${r.side === "buy" ? "bought" : "sold"}</b> with ${small(r.leaderIn)} ${tokIn} → ${small(r.leaderOut)} ${tokOut}<a href="${otx}" target="_blank" rel="noopener">${chainName} tx</a>${r.reactiveTx ? `<a href="${X.lasna(r.reactiveTx)}" target="_blank" rel="noopener">Lasna tx</a>` : ""}</div>
       ${badge}<div class="copies">${copies}</div></div>`;
   }).join("") : `<p class="empty">No trades yet.</p>`;
   rows.forEach((r) => seen.add(r.originTx)); first = false;
 }
 
 function contracts(a) {
-  $("#contracts").innerHTML = [["Leader pool · Base Sepolia", X.baseA(a.base.pool), a.base.pool], ["DittoReactive · Lasna", X.lasnaA(a.lasna.reactive), a.lasna.reactive],
+  $("#contracts").innerHTML = [["Leader pool dETH · Base Sepolia", X.baseA(a.base.pool), a.base.pool], ["Leader pool dETH · Ethereum Sepolia", `https://sepolia.etherscan.io/address/${a.ethereum?.pool}`, a.ethereum?.pool], ["Leader pool dMEME (not on Unichain) · Base Sepolia", X.baseA(a.base.memePool), a.base.memePool], ["DittoReactive · Lasna", X.lasnaA(a.lasna.reactive), a.lasna.reactive],
     ["DittoHub · Unichain Sepolia", X.uniA(a.unichain.hub), a.unichain.hub], ["Copy pool · Unichain Sepolia", X.uniA(a.unichain.pool), a.unichain.pool]]
     .map(([l, h, v]) => `<div>${esc(l)}: <a href="${h}" target="_blank" rel="noopener">${esc(v)}</a></div>`).join("");
 }

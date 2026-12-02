@@ -18,6 +18,7 @@ const RPC = {
   base: process.env.BASE_RPC || "https://base-sepolia-rpc.publicnode.com",
   baseSend: process.env.BASE_SEND_RPC || "https://sepolia.base.org",
   lasna: "https://lasna-rpc.rnk.dev/",
+  ethereum: process.env.ETH_RPC || "https://ethereum-sepolia-rpc.publicnode.com",
   unichain: "https://sepolia.unichain.org",
 };
 const T = {
@@ -32,10 +33,12 @@ const T = {
   left: "0xc97a8bf3a3af557fe56cca51d77eeb41b7c07ea6f2d28390ba9d1841a0bf466d",
   deposit: "0x74a132f462598ad738fcdf934a3f668aac78953afdb0c9fb953e16e07cca511c",
   withdraw: "0x4a48cb98c5be023b78a0b3ec94107a01a0397b2e389d4b5f252aef518e633ec3",
+  requested2: "0x334622b0a21daa161b43ca21378c9e9feac7cf1cb7ab5a4fa83224d12728f555",
+  notCopied: "0x83e3fa1be09b8474939e6e212384303689d58dd90af7a196dd832cf9631d3626",
 };
 const HUB = (ADDR.unichain.hub || "").toLowerCase();
 const OLD_VAULT = ADDR.unichain.retiredVault || ADDR.unichain.vault;
-const STEP = { base: 2000, lasna: 2000, unichain: 999 };
+const STEP = { base: 2000, lasna: 2000, unichain: 999, ethereum: 2000 };
 
 // ---- chain reads -------------------------------------------------------------------------------
 async function rpc(chain, method, params) {
@@ -57,9 +60,10 @@ let state = (() => { try { return JSON.parse(fs.readFileSync(STATE, "utf8")); } 
 const save = () => { try { fs.writeFileSync(STATE, JSON.stringify(state)); } catch {} };
 
 async function scan(chain, address, topic0, onLog) {
-  const topics = Array.isArray(topic0) ? [topic0] : [topic0];
+  const topics = [topic0];
   const head = parseInt(await rpc(chain, "eth_blockNumber", []), 16);
   let from = state.from[chain];
+  if (from == null) return head;
   while (from <= head) {
     const to = Math.min(head, from + STEP[chain] - 1);
     const logs = await rpc(chain, "eth_getLogs", [{ address, topics, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
@@ -81,49 +85,53 @@ async function refresh() {
   const leader = ADDR.leader.toLowerCase();
   const heads = {};
   const res = (k, f, v) => { tr[k] = tr[k] || {}; tr[k].results = tr[k].results || {}; tr[k].results[f] = { ...(tr[k].results[f] || {}), ...v }; };
-  heads.base = await scan("base", ADDR.base.pool, T.swap, async (l) => {
-    if (addrOf(l.topics[1]) !== leader) return;
-    const [aIn, aOut, ts] = words(l.data);
-    const k = BigInt(l.transactionHash).toString();
-    tr[k] = { ...(tr[k] || {}), originTx: l.transactionHash, originBlock: parseInt(l.blockNumber, 16), side: BigInt(l.topics[2]) ? "buy" : "sell", leaderIn: units(aIn), leaderOut: units(aOut), originTs: Number(ts) };
-  });
-  heads.lasna = await scan("lasna", ADDR.lasna.reactive, T.requested, async (l) => {
-    const w = words(l.data); const k = w[5].toString();
-    tr[k] = { ...(tr[k] || {}), reactiveTx: l.transactionHash };
-  });
-  const uFrom = state.from.unichain;
-  // The first single-follower vault (history before the hub existed).
+  // 1. The leader's swaps on every origin pool (Base Sepolia dETH, Ethereum Sepolia dETH, Base Sepolia dMEME).
+  for (const o of ADDR.origins) {
+    heads[o.chain] = await scan(o.chain, o.pool, T.swap, async (l) => {
+      if (addrOf(l.topics[1]) !== leader) return;
+      const [aIn, aOut, ts] = words(l.data);
+      const k = BigInt(l.transactionHash).toString();
+      tr[k] = { ...(tr[k] || {}), originTx: l.transactionHash, originChain: o.chain, asset: o.asset, originBlock: parseInt(l.blockNumber, 16), side: BigInt(l.topics[2]) ? "buy" : "sell", leaderIn: units(aIn), leaderOut: units(aOut), originTs: Number(ts) };
+    });
+  }
+  // 2. Reactive Network's copy requests on Lasna (v1 contract and the multi-chain v2 contract).
+  const onReq = (idx) => async (l) => { const w = words(l.data); const k = w[idx].toString(); tr[k] = { ...(tr[k] || {}), reactiveTx: l.transactionHash }; };
+  heads.lasna = await scan("lasna", ADDR.lasna.reactive, T.requested2, onReq(4));
+  if (ADDR.lasna.reactiveV1) await scan("lasna", ADDR.lasna.reactiveV1, T.requested, onReq(5));
+  // 3. Decisions on Unichain Sepolia: the first single vault, hub v1, hub v2.
   heads.unichain = await scan("unichain", OLD_VAULT, [T.copied, T.skipped], async (l) => {
     const k = BigInt(l.topics[1]).toString();
     if (l.topics[0] === T.copied) {
       const w = words(l.data);
-      tr[k] = { ...(tr[k] || {}), latency: Number(w[7]), copyTs: Number(w[6]) };
+      tr[k] = { ...(tr[k] || {}), latency: Number(w[7]) };
       res(k, ME, { result: "copied", copyIn: units(w[3]), copyOut: units(w[4]), tx: l.transactionHash });
     } else {
       const blk = await rpc("unichain", "eth_getBlockByNumber", [l.blockNumber, false]); const ts = parseInt(blk.timestamp, 16);
-      tr[k] = { ...(tr[k] || {}), latency: tr[k]?.originTs ? Math.max(0, ts - tr[k].originTs) : tr[k]?.latency ?? null, copyTs: ts };
+      tr[k] = { ...(tr[k] || {}), latency: tr[k]?.originTs ? Math.max(0, ts - tr[k].originTs) : tr[k]?.latency ?? null };
       res(k, ME, { result: "skipped", reason: decodeReason(l.data, 0), tx: l.transactionHash });
     }
   });
-  // The hub: one TradeSeen per leader trade, then a Copied or Skipped per follower; plus follower membership and money.
-  if (HUB) {
-    state.from.hub ??= uFrom;
-    const saved = state.from.unichain; state.from.unichain = state.from.hub;
-    await scan("unichain", ADDR.unichain.hub, [T.hubSeen, T.hubCopied, T.hubSkipped, T.joined, T.left, T.deposit, T.withdraw], async (l) => {
+  const hubs = [ADDR.unichain.hubV1, ADDR.unichain.hub].filter(Boolean);
+  for (const h of hubs) {
+    const current = h.toLowerCase() === HUB;
+    await scan("unichain", h, [T.hubSeen, T.hubCopied, T.hubSkipped, T.notCopied, T.joined, T.left, T.deposit, T.withdraw], async (l) => {
       const t0 = l.topics[0];
       if (t0 === T.hubSeen) {
         const k = BigInt(l.topics[1]).toString(); const w = words(l.data);
-        tr[k] = { ...(tr[k] || {}), latency: Number(w[4]), copyTs: Number(w[3]) + Number(w[4]), hubTx: l.transactionHash };
+        tr[k] = { ...(tr[k] || {}), latency: Number(w[4]), hubTx: l.transactionHash };
+      } else if (t0 === T.notCopied) {
+        const k = BigInt(l.topics[1]).toString(); const w = words(l.data);
+        tr[k] = { ...(tr[k] || {}), latency: Number(w[3]), hubTx: l.transactionHash, notCopied: decodeReason(l.data, 2) };
       } else if (t0 === T.hubCopied) {
         const k = BigInt(l.topics[2]).toString(); const w = words(l.data);
         res(k, addrOf(l.topics[1]), { result: "copied", copyIn: units(w[1]), copyOut: units(w[2]), tx: l.transactionHash });
       } else if (t0 === T.hubSkipped) {
         const k = BigInt(l.topics[2]).toString();
         res(k, addrOf(l.topics[1]), { result: "skipped", reason: decodeReason(l.data, 0), tx: l.transactionHash });
-      } else {
-        const f = addrOf(l.topics[1]); const F = (state.followers[f] ||= { address: f, dep0: 0, dep1: 0, joinedAt: null, active: false, events: [] });
+      } else if (current) {
+        const f = addrOf(l.topics[1]); const F = (state.followers[f] ||= { address: f, dep0: 0, dep1: 0, active: false, events: [] });
         const key = l.transactionHash + l.logIndex; if (F.events.includes(key)) return; F.events.push(key);
-        if (t0 === T.joined) { F.active = true; F.joinedBlock = parseInt(l.blockNumber, 16); }
+        if (t0 === T.joined) F.active = true;
         if (t0 === T.left) F.active = false;
         if (t0 === T.deposit || t0 === T.withdraw) {
           const w = words(l.data); const asset = w[0] === 1n; const amt = units(w[1]) * (t0 === T.deposit ? 1 : -1);
@@ -131,9 +139,8 @@ async function refresh() {
         }
       }
     });
-    state.from.hub = state.from.unichain; state.from.unichain = saved;
   }
-  state.from = { ...state.from, base: Math.max(state.from.base, heads.base - 40), lasna: Math.max(state.from.lasna, heads.lasna - 40), unichain: Math.max(uFrom, heads.unichain - 60), hub: Math.max(state.from.hub ?? 0, heads.unichain - 60) };
+  for (const [c, h] of Object.entries(heads)) state.from[c] = Math.max(state.from[c] ?? 0, h - (c === "unichain" ? 60 : 40));
   await readLive();
   state.updatedAt = Date.now();
   save();
@@ -161,6 +168,7 @@ function record() {
   const rows = Object.values(state.trades).filter((r) => r.originTx).sort((a, b) => a.originTs - b.originTs || a.originBlock - b.originBlock)
     .map((r) => ({ ...r, results: Object.entries(r.results || {}).map(([follower, v]) => ({ follower, ...v })) }));
   const lat = rows.filter((r) => r.results.some((x) => x.result === "copied") && r.latency != null).map((r) => r.latency).sort((a, b) => a - b);
+  const notCopied = rows.filter((r) => r.notCopied).length;
   const all = rows.flatMap((r) => r.results);
   const price = state.price;
   const followers = Object.values(state.followers || {}).filter((F) => F.active).map((F) => {
@@ -168,11 +176,12 @@ function record() {
     return { address: F.address, bal0: F.bal0, bal1: F.bal1, rules: F.rules, value, deposited: put, pnl: value - put,
       copies: all.filter((x) => x.follower === F.address && x.result === "copied").length };
   });
-  const lastSide = rows.slice(-30).map((r) => ({ side: r.side, size: r.side === "buy" ? r.leaderIn : r.leaderOut, price: r.side === "buy" ? r.leaderIn / r.leaderOut : r.leaderOut / r.leaderIn, ts: r.originTs }));
+  const lastSide = rows.filter((r) => r.asset !== "dMEME").slice(-30).map((r) => ({ chain: r.originChain, side: r.side, size: r.side === "buy" ? r.leaderIn : r.leaderOut, price: r.side === "buy" ? r.leaderIn / r.leaderOut : r.leaderOut / r.leaderIn, ts: r.originTs }));
   return {
     updatedAt: state.updatedAt || null, addresses: ADDR, price, trades: rows, followers, leaderSeries: lastSide,
     summary: { trades: rows.length, copies: all.filter((x) => x.result === "copied").length, skips: all.filter((x) => x.result === "skipped").length,
-      pending: rows.filter((r) => !r.results.length).length, followers: followers.length,
+      pending: rows.filter((r) => !r.results.length && !r.notCopied).length, followers: followers.length, notCopied,
+      chains: [...new Set(rows.map((r) => r.originChain).filter(Boolean))],
       copiedVolume: all.filter((x) => x.result === "copied").reduce((a, x) => a + (rows.find((r) => r.results.includes(x))?.side === "buy" ? x.copyIn : x.copyOut || 0), 0),
       medianLatency: lat.length ? lat[Math.floor(lat.length / 2)] : null, maxLatency: lat.length ? lat[lat.length - 1] : null },
   };

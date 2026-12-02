@@ -5,26 +5,60 @@
     "chainId": 84532,
     "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
     "dETH": "0xA1b74fB32b55e629f99C1fC7594405c344a743D1",
-    "pool": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f"
+    "pool": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f",
+    "dMEME": "0xf54B8B9F33689Cdb8600DDB622d4709AeeACcf41",
+    "memePool": "0x5de4Aa47fDbCC4167CCE34738Fa818985c670a14"
   },
   "lasna": {
     "chainId": 5318007,
-    "reactive": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f",
-    "retiredReactive": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0"
+    "reactive": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577",
+    "retiredReactive": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
+    "reactiveV1": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f"
   },
   "unichain": {
     "chainId": 1301,
     "dUSD": "0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0",
     "dETH": "0xD32f5636Fe0D255554b6792C722c1aacD146Ded4",
     "pool": "0xa4e3F5dFBf3E418f3276624B8921581E1828C577",
-    "vault": "0xD1dF982A1bDB0A533712C800A3EBc750f05CDCAF",
+    "vault": "0x6FdE3fcBd181CF32680da24D69d1c63872CEbd22",
     "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
     "retiredVault": "0x8d1FA56519c3AD137408A4A2CBe4128c92F66074",
-    "hub": "0xD1dF982A1bDB0A533712C800A3EBc750f05CDCAF"
+    "hub": "0x6FdE3fcBd181CF32680da24D69d1c63872CEbd22",
+    "hubV1": "0xD1dF982A1bDB0A533712C800A3EBc750f05CDCAF"
   },
+  "ethereum": {
+    "chainId": 11155111,
+    "dUSD": "0x68Ec13E7B4f757D8c22F6B7Ab25bBaB3F524dAd4",
+    "dETH": "0x1a984Ab71de58C8894b7d2Ec5417813D652A7615",
+    "pool": "0x578BA58Ec4cEfe11B32CFCCb4D1769BA13143311"
+  },
+  "origins": [
+    {
+      "chain": "base",
+      "chainId": 84532,
+      "pool": "0x75B1D0C31D8BA9ae0E7C23A132005B3A5B514D9f",
+      "asset": "dETH",
+      "copied": true
+    },
+    {
+      "chain": "ethereum",
+      "chainId": 11155111,
+      "pool": "0x578BA58Ec4cEfe11B32CFCCb4D1769BA13143311",
+      "asset": "dETH",
+      "copied": true
+    },
+    {
+      "chain": "base",
+      "chainId": 84532,
+      "pool": "0x5de4Aa47fDbCC4167CCE34738Fa818985c670a14",
+      "asset": "dMEME",
+      "copied": false
+    }
+  ],
   "from": {
     "base": 66477800,
     "lasna": 9757613,
-    "unichain": 69364900
+    "unichain": 69364900,
+    "ethereum": 12256500
   }
 }
