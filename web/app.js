@@ -164,7 +164,23 @@ const fromWei = (h) => Number(BigInt(h)) / 1e18;
 async function call(to, data) { return E.request({ method: "eth_call", params: [{ to, data }, "latest"] }); }
 async function sendTx(to, data, label) {
   const li = document.createElement("li"); li.textContent = `${label}: confirm in your wallet…`; $("#txSteps").append(li);
-  const hash = await E.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to, data }] });
+  // MetaMask refuses (4100) when the site's permission for this account has lapsed (wallet locked, account
+  // switched, or the site disconnected). Ask again for the account and the right network, then send.
+  const ready = async () => {
+    let accs = await E.request({ method: "eth_accounts" }).catch(() => []);
+    if (!accs.length || !accs.map((a) => a.toLowerCase()).includes(String(wallet.address).toLowerCase())) accs = await E.request({ method: "eth_requestAccounts" });
+    if (!accs.length) throw new Error("wallet: unlock MetaMask and connect it to this site");
+    if (String(wallet.address).toLowerCase() !== accs[0].toLowerCase()) { wallet.address = accs[0]; await refreshWallet(); }
+    if ((await E.request({ method: "eth_chainId" })) !== CHAIN.id) await E.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.id }] });
+  };
+  let hash;
+  try { await ready(); hash = await E.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to, data }] }); }
+  catch (e) {
+    if (e?.code !== 4100 && !/not been authorized/i.test(e?.message || "")) { li.remove(); throw e; }
+    await E.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] }).catch(() => {});
+    try { await ready(); hash = await E.request({ method: "eth_sendTransaction", params: [{ from: wallet.address, to, data }] }); }
+    catch (e2) { li.remove(); throw new Error("wallet: MetaMask didn't allow this account. Open MetaMask, unlock it, pick the account shown here and connect it to this site, then try again."); }
+  }
   li.innerHTML = `${esc(label)}: sent · <a href="${X.uni(hash)}" target="_blank" rel="noopener">tx</a>`;
   for (let i = 0; i < 90; i++) {
     const rc = await E.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(() => null);
@@ -230,7 +246,7 @@ $("#start").addEventListener("click", guard(async () => {
   $("#pmsg").textContent = "You're copying. Press 'Make the leader trade' to see your first copy.";
 }));
 $("#pause").addEventListener("click", guard(async () => { const p = !$("#pause").dataset.paused; await sendTx(REC.addresses.unichain.hub, "0x16c38b3c" + hex(p ? 1 : 0), p ? "Pause copying" : "Resume copying"); }));
-$("#leave").addEventListener("click", guard(async () => { await sendTx(REC.addresses.unichain.hub, "0x7865bc11", "Withdraw all and stop"); }));
+$("#leave").addEventListener("click", guard(async () => { if (!confirm("Withdraw everything and stop copying? Your dUSD and dETH go back to your wallet.")) return; await sendTx(REC.addresses.unichain.hub, "0x7865bc11", "Withdraw all and stop"); }));
 if (E) E.on?.("accountsChanged", (accs) => { wallet.address = accs[0] || null; refreshWallet(); });
 
 // left menu: hidden until the ☰ button is clicked

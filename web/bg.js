@@ -44,7 +44,7 @@
         const v = r * (0.55 + 0.45 * flicker);
         if (v < 0.04 && s > 0.035) continue; // sparse dust away from the ribbons
         const a = v > 0.04 ? 0.1 + v * 0.55 : 0.08;
-        const ch = v > 0.55 ? DENSE[((s * DENSE.length + t * 2) | 0) % DENSE.length] : CH[((s * CH.length) + (v * 6 | 0)) % CH.length];
+        const ch = v > 0.55 ? DENSE[((s * DENSE.length + t * 2) | 0) % DENSE.length] : CH[((s * CH.length | 0) + (v * 6 | 0)) % CH.length];
         // green on the left fading to violet on the right
         const g = Math.round(211 - x * 120), rr = Math.round(34 + x * 89), b = Math.round(154 + x * 101);
         ctx.fillStyle = `rgba(${rr},${g},${b},${a.toFixed(3)})`;
