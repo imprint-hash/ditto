@@ -47,6 +47,9 @@
         el.querySelectorAll(".hero-stats b, .speed-big b, .ring-mid b, .trader-stats b:not(:has(a))").forEach(countUp);
       }, delay + 150);
     }
-  }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });   // any part in view (a tall card can never be 18% visible)
   targets.forEach((el) => io.observe(el));
+  // Safety net: nothing stays hidden if the observer never fires (old browsers, print, odd zoom levels).
+  setTimeout(() => targets.forEach((el) => { if (!el.classList.contains("in") && el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); }), 2500);
+  addEventListener("scroll", () => targets.forEach((el) => { if (!el.classList.contains("in") && el.getBoundingClientRect().top < innerHeight * 0.95) el.classList.add("in"); }), { passive: true });
 })();
