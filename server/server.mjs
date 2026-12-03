@@ -228,18 +228,19 @@ async function leaderTrade(ip) {
 // ---- a little Unichain Sepolia gas for new followers (only if a drip key is configured and funded) -------
 const dripKey = (() => { try { return fs.readFileSync(process.env.DITTO_DRIP_KEY || path.join(process.env.HOME, ".ditto", "drip.key"), "utf8").trim(); } catch { return null; } })();
 const dripWallet = dripKey ? createWalletClient({ account: privateKeyToAccount(dripKey), chain: unichainSepolia, transport: viemHttp(RPC.unichain) }) : null;
-const dripped = new Set(); let dripDay = { day: "", n: 0 };
+const dripped = new Set(); const gasIp = new Map(); let dripDay = { day: "", n: 0 };
 const DRIP = parseEther(process.env.DITTO_DRIP || "0.0003");
 async function drip(ip, address) {
   if (!dripWallet) return [503, { error: "Gas drip is off. Get Unichain Sepolia ETH from a faucet, or bridge Sepolia ETH." }];
   if (!/^0x[0-9a-fA-F]{40}$/.test(String(address))) return [400, { error: "bad address" }];
   const a = address.toLowerCase(); const day = new Date().toISOString().slice(0, 10);
   if (dripDay.day !== day) dripDay = { day, n: 0 };
-  if (dripped.has(a) || dripped.has(ip)) return [429, { error: "This wallet already got test gas." }];
+  if (dripped.has(a)) return [429, { error: "This wallet already got test gas. Press Refresh to see it." }];
+  if ((gasIp.get(ip) || 0) >= 3) return [429, { error: "Test gas limit reached for your network today (3 wallets)." }];
   if (dripDay.n >= 15) return [429, { error: "Today's test gas is used up." }];
   const bal = BigInt(await rpc("unichain", "eth_getBalance", [a, "latest"]));
   if (bal >= DRIP) return [200, { ok: true, note: "You already have enough test gas." }];
-  dripped.add(a); dripped.add(ip); dripDay.n++;
+  dripped.add(a); gasIp.set(ip, (gasIp.get(ip) || 0) + 1); dripDay.n++;
   const hash = await dripWallet.sendTransaction({ to: a, value: DRIP });
   return [200, { ok: true, tx: hash }];
 }

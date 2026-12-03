@@ -231,7 +231,8 @@ $("#max").addEventListener("click", () => { if (wallet.usd != null) $("#amt").va
 $("#getUsd").addEventListener("click", guard(async () => { await sendTx(REC.addresses.unichain.dUSD, "0x40c10f19" + addrW(wallet.address) + hex(wei(1000)), "Mint 1,000 test dUSD"); }));
 $("#getGas").addEventListener("click", guard(async () => {
   const r = await fetch("/api/gas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: wallet.address }) }); const j = await r.json();
-  $("#pmsg").textContent = j.ok ? (j.tx ? "Test gas sent. It arrives in a few seconds." : j.note) : j.error;
+  $("#pmsg").textContent = j.ok ? (j.tx ? "Test gas sent. Waiting for it to land…" : j.note) : j.error;
+  if (j.tx) for (let i = 0; i < 10; i++) { await new Promise((ok) => setTimeout(ok, 2000)); await refreshWallet(); if (wallet.eth > 0) { $("#pmsg").textContent = "Test gas arrived. Next: Get 1,000 test dUSD."; break; } }
 }));
 $("#start").addEventListener("click", guard(async () => {
   if (REC.summary.followers >= 3) throw new Error("full: this testnet hub has 3 copiers already. Try again later.");
