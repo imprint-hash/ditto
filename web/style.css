@@ -230,3 +230,26 @@ input[type=range] { accent-color: var(--green); }
 .ascii-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 body > *:not(.ascii-bg):not(.scrim):not(.panel):not(.side) { position: relative; z-index: 1; }
 .card, .tile { backdrop-filter: blur(2px); }
+
+/* Scroll reveal */
+.rv { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity .75s cubic-bezier(.2,.7,.2,1), transform .75s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.rv.in { opacity: 1; transform: none; }
+
+/* Chart play-in (only while svg.anim is set, so live refreshes don't replay it) */
+svg.anim rect, svg.anim circle.dot, .pop { transform-box: fill-box; }
+svg.anim rect { transform-origin: 50% 100%; animation: ditto-grow .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 32ms); }
+svg.anim rect.dn { transform-origin: 50% 0%; }
+svg.anim .line { stroke-dasharray: 1; animation: ditto-draw 1.5s cubic-bezier(.4,0,.2,1) both; }
+svg.anim .area { animation: ditto-fade 1.2s .5s ease both; }
+svg.anim circle.dot { transform-origin: 50% 50%; animation: ditto-pop .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.25s + var(--i, 0) * 38ms); }
+svg.anim .arc { animation: ditto-arc 1.5s cubic-bezier(.4,0,.2,1) both; }
+.pop { transform-origin: 50% 100%; animation: ditto-pop .6s cubic-bezier(.3,1.6,.5,1) both; }
+circle.pop { transform-origin: 50% 50%; }
+.halo { transform-box: fill-box; transform-origin: 50% 50%; animation: ditto-halo 1.25s ease-out infinite; }
+@keyframes ditto-grow { from { transform: scaleY(0); } }
+@keyframes ditto-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ditto-fade { from { opacity: 0; } }
+@keyframes ditto-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes ditto-arc { from { stroke-dasharray: 0 302; } }
+@keyframes ditto-halo { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .halo, .pop { animation: none; } }

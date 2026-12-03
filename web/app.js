@@ -13,6 +13,7 @@ const X = {
 let REC = null; let seen = new Set(); let first = true; let pendingTx = null; let pendingAt = 0;
 
 // ---------------- rendering ----------------
+let LASTN = null;
 function render(rec) {
   REC = rec; const s = rec.summary; const a = rec.addresses;
   $("#leaderShort").textContent = short(a.leader);
@@ -32,20 +33,26 @@ function render(rec) {
   $("#tcount").textContent = rec.trades.length; $("#fslots").textContent = `${s.followers}/3`;
   $("#tBuys").textContent = buys; $("#tSells").textContent = rec.trades.length - buys;
   $("#tAddr").textContent = short(a.leader); $("#tAddr").href = X.baseA(a.leader);
-  latChart(rec.trades); pxChart(rec.leaderSeries); ring(s); bars(rec.leaderSeries);
+  const fresh = LASTN != null && rec.trades.length > LASTN; LASTN = rec.trades.length;
+  const idle = (q) => !$(q).classList.contains("anim"); // don't redraw a chart mid play-in
+  if (idle("#latChart")) latChart(rec.trades, fresh);
+  if (idle("#pxChart")) pxChart(rec.leaderSeries, fresh); else $("#pxNow").textContent = rec.price ? `${fmt(rec.price, 2)} dUSD` : "—";
+  if (idle("#ring")) ring(s);
+  if (idle("#bars")) bars(rec.leaderSeries, fresh);
+  ['#latChart', '#pxChart', '#ring', '#bars'].forEach((q) => window.dittoFx?.after($(q)));
   $("#decisions").innerHTML = [["Copied", s.copies], ["Skipped by a copier's rule", s.skips], ["Coin not on Unichain", s.notCopied || 0], ["Waiting on testnets", s.pending]].map(([l, v]) => `<p><span>${l}</span><b>${v}</b></p>`).join("");
   followers(rec); ledger(rec); contracts(a); mine(rec); tracking(rec);
 }
 
-function latChart(trades) {
+function latChart(trades, fresh) {
   const L = trades.filter((t) => t.latency != null).slice(-24).map((t) => t.latency);
   const svg = $("#latChart"); if (!L.length) { svg.innerHTML = ""; return; }
   const max = Math.max(5, ...L); const w = 300 / L.length;
   svg.innerHTML = `<line x1="0" x2="300" y1="${110 - (2 / max) * 100}" y2="${110 - (2 / max) * 100}" stroke="rgba(34,211,154,.25)" stroke-dasharray="3 4"/>` +
-    L.map((v, i) => { const h = Math.max(3, (v / max) * 100); return `<rect x="${i * w + 2}" y="${110 - h}" width="${Math.max(2, w - 4)}" height="${h}" rx="2" fill="${v <= 2 ? "#22d39a" : v <= 4 ? "#f3c25b" : "#ff5f6d"}"><title>${v} s</title></rect>`; }).join("");
+    L.map((v, i) => { const h = Math.max(3, (v / max) * 100); return `<rect class="${fresh && i === L.length - 1 ? "pop" : ""}" style="--i:${i}" x="${i * w + 2}" y="${110 - h}" width="${Math.max(2, w - 4)}" height="${h}" rx="2" fill="${v <= 2 ? "#22d39a" : v <= 4 ? "#f3c25b" : "#ff5f6d"}"><title>${v} s</title></rect>`; }).join("");
 }
 
-function pxChart(series) {
+function pxChart(series, fresh) {
   const svg = $("#pxChart"); const P = series.filter((p) => p.price > 0);
   $("#pxNow").textContent = REC.price ? `${fmt(REC.price, 2)} dUSD` : "—";
   if (P.length < 2) { svg.innerHTML = ""; return; }
@@ -54,9 +61,10 @@ function pxChart(series) {
   const pts = P.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`);
   const grid = [0, 1, 2, 3].map((g) => `<line x1="0" x2="640" y1="${20 + g * 60}" y2="${20 + g * 60}" stroke="rgba(57,214,155,.08)"/>`).join("");
   svg.innerHTML = `<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22d39a" stop-opacity=".35"/><stop offset="1" stop-color="#22d39a" stop-opacity="0"/></linearGradient></defs>${grid}
-    <path d="M${pts[0]} L${pts.join(" L")} L${x(P.length - 1)},220 L${x(0)},220 Z" fill="url(#g)"/>
-    <polyline points="${pts.join(" ")}" fill="none" stroke="#22d39a" stroke-width="2.2" stroke-linejoin="round"/>
-    ${P.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.price)}" r="4.5" fill="${p.side === "buy" ? "#22d39a" : "#ff5f6d"}" stroke="#050d0a" stroke-width="2"><title>${p.side} at ${fmt(p.price, 2)}</title></circle>`).join("")}
+    <path class="area" d="M${pts[0]} L${pts.join(" L")} L${x(P.length - 1)},220 L${x(0)},220 Z" fill="url(#g)"/>
+    <polyline class="line" pathLength="1" points="${pts.join(" ")}" fill="none" stroke="#22d39a" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle class="halo" cx="${x(P.length - 1)}" cy="${y(P[P.length - 1].price)}" r="5" fill="none" stroke="${P[P.length - 1].side === "buy" ? "#22d39a" : "#ff5f6d"}" stroke-width="2"/>
+    ${P.map((p, i) => `<circle class="dot${fresh && i === P.length - 1 ? " pop" : ""}" style="--i:${i}" cx="${x(i)}" cy="${y(p.price)}" r="4.5" fill="${p.side === "buy" ? "#22d39a" : "#ff5f6d"}" stroke="#050d0a" stroke-width="2"><title>${p.side} at ${fmt(p.price, 2)}</title></circle>`).join("")}
     <text x="636" y="${y(hi) - 6}" text-anchor="end" fill="#7f9c8f" font-size="11" font-family="JetBrains Mono">${fmt(hi, 1)}</text>
     <text x="636" y="${y(lo) + 14}" text-anchor="end" fill="#7f9c8f" font-size="11" font-family="JetBrains Mono">${fmt(lo, 1)}</text>`;
 }
@@ -64,17 +72,17 @@ function pxChart(series) {
 function ring(s) {
   const tot = s.copies + s.skips + (s.notCopied || 0); const pct = tot ? s.copies / tot : 0; const C = 2 * Math.PI * 48;
   $("#ring").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,95,109,.35)" stroke-width="12"/>
-    <circle cx="60" cy="60" r="48" fill="none" stroke="#22d39a" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}"/>
+    <circle cx="60" cy="60" r="48" fill="none" class="arc" stroke="#22d39a" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}"/>
     <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(34,211,154,.15)" stroke-width="4"/>`;
   $("#ringPct").textContent = tot ? `${Math.round(pct * 100)}%` : "—";
 }
 
-function bars(series) {
+function bars(series, fresh) {
   const S = series.slice(-30); const svg = $("#bars"); if (!S.length) { svg.innerHTML = ""; return; }
   const usd = S.map((p) => p.size); const max = Math.max(...usd); const w = 300 / S.length;
   svg.innerHTML = S.map((p, i) => { const h = Math.max(4, (usd[i] / max) * 30); return p.side === "buy"
-    ? `<rect x="${i * w + 1}" y="${35 - h}" width="${Math.max(2, w - 3)}" height="${h}" rx="1.5" fill="#22d39a"/>`
-    : `<rect x="${i * w + 1}" y="35" width="${Math.max(2, w - 3)}" height="${h}" rx="1.5" fill="#ff5f6d"/>`; }).join("") + `<line x1="0" x2="300" y1="35" y2="35" stroke="rgba(57,214,155,.2)"/>`;
+    ? `<rect class="up${fresh && i === S.length - 1 ? " pop" : ""}" style="--i:${i}" x="${i * w + 1}" y="${35 - h}" width="${Math.max(2, w - 3)}" height="${h}" rx="1.5" fill="#22d39a"/>`
+    : `<rect class="dn${fresh && i === S.length - 1 ? " pop" : ""}" style="--i:${i}" x="${i * w + 1}" y="35" width="${Math.max(2, w - 3)}" height="${h}" rx="1.5" fill="#ff5f6d"/>`; }).join("") + `<line x1="0" x2="300" y1="35" y2="35" stroke="rgba(57,214,155,.2)"/>`;
 }
 
 function followers(rec) {
