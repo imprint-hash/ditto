@@ -81,9 +81,13 @@ That's one of each kind. **All 44 rows, every hash, are in [PROOF.md](PROOF.md).
 
 The live page reads all of this straight from the three chains' logs, and new trades appear within seconds.
 
-## Ditto vs. running your own bot
+## Why not just use a bot? Same speed, no hot key
 
-We ran two ordinary copy bots next to Ditto, on the same trades, from our always-on server (AWS):
+Copy-trading today means a bot that signs trades for you, so it holds your private key or wallet. That is where people lose money: in September 2024 users of the Banana Gun Telegram trading bot had about **$3M** drained from their bot wallets (the team refunded them) ([The Block](https://www.theblock.co/post/318074/banana-gun-exploit-refund)). Running your own bot instead means your key sits on a server you have to keep safe and awake.
+
+Ditto removes the signing key from the copy path. Nobody signs your copies. Your funds sit in the hub, and only Reactive's callback proxy, acting for Ditto's own reactive contract, can make it trade, and only inside the rules you set on-chain. (Contract risk remains: this build is unaudited and on testnet.)
+
+The race below checks that you give up no speed for that. We ran two ordinary copy bots next to Ditto, on the same trades, from our always-on server (AWS):
 
 - **Basic bot:** checks Base for the leader's swaps every 2 s, then signs a copy on Unichain with its own hot key.
 - **Tuned bot:** the same, checking every 0.25 s.
