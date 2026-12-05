@@ -116,7 +116,7 @@
     <section id="how" class="card how">
       <p class="kicker">Who does what</p>
       <div class="lanes">
-        <div class="lane"><p class="chain">Base Sepolia + Ethereum Sepolia</p><p class="who">The leader</p><p>Trades on <b>Uniswap v4</b> on either chain, through a thin Ditto router that settles in Uniswap's PoolManager and emits <code>Swap</code> with the trader as an indexed topic (Uniswap's own event names the router, not the wallet).</p></div>
+        <div class="lane"><p class="chain">Base Sepolia + Ethereum Sepolia</p><p class="who">The leader</p><p>Trades on <b>Uniswap v4</b> on either chain with <b>any router</b>, including Uniswap's Universal Router. Ditto's Uniswap v4 hook emits <code>Swap</code> with the wallet that traded as an indexed topic (Uniswap's own event names the router, not the wallet).</p></div>
         <div class="arrow">→</div>
         <div class="lane hl"><p class="chain">Reactive Network · Lasna</p><p class="who">DittoReactive</p><p>One subscription per watched pool, each filtered to <b>only that trader</b>. <code>react()</code> sends the trade, with its origin chain and pool, to the hub.</p></div>
         <div class="arrow">→</div>
