@@ -54,6 +54,8 @@ Before the hook, a leader had to trade through Ditto's own router to be followed
 | Base Sepolia | **Universal Router** (the Uniswap app's router), `V4_SWAP` | [buy 40 dUSD](https://sepolia.basescan.org/tx/0x6f85ee27e11f50355233592b36f60af28ea9d308a862a9f368613c6bf7e0fc25) | [Lasna](https://lasna.reactscan.net/tx/0xbb10f74bd86b0f11ac7effdfc9cf2136af78fa1d316a6afc01d107437a039ed1) | [copied 20 dUSD](https://sepolia.uniscan.xyz/tx/0xda3fd32ab83d0655a8b0a74e98dd239126f956bb4fb428209bbbb7d31876d718) | 2 s |
 | Ethereum Sepolia | Uniswap's **PoolSwapTest** router | [buy 30 dUSD](https://sepolia.etherscan.io/tx/0x82c24f3f666d4fbb8065ba56ce46f8f233d1807a73aeb4072c906b957e690927) | [Lasna](https://lasna.reactscan.net/tx/0x955a13443f9bc2c8e4632059762f937b9ffbc9aa0af72783f9bebc7b29687a5e) | [copied 15 dUSD](https://sepolia.uniscan.xyz/tx/0xe7d0f8d86013780190feab9098392fc857c7ff22889bb73d13569808c9b54248) | 3 s |
 
+**Then 16 more in a row** (5 Dec, about 25 s apart, alternating Base and Ethereum, buys and sells, all through the **Universal Router**): **15 copied, median 2 s, slowest 3 s**. The one skip is the copier running out of dETH after several sells: the hub wrote `Skipped(…, "no funds for this side")` and moved nothing. Every hash is in [PROOF.md](PROOF.md#16-trades-in-a-row-through-uniswaps-universal-router). The script is [`bench/hook-run.sh`](bench/hook-run.sh).
+
 Adding the hook needed no new Reactive contract or hub: one `watch(chainId, hook)` on Lasna and one `setRoute(chainId, hook, true)` on Unichain per chain. Anything that emits the same `Swap(trader, …)` event can be plugged in the same way. The live page's **Make the leader trade** button now trades through the Universal Router too.
 
 ## When the coin isn't on Unichain
@@ -62,7 +64,7 @@ Each origin market is routed on the hub (`setRoute(chainId, pool, on)`). If the 
 
 ## Proof on-chain
 
-**44 leader trades** reached the hub through Reactive: **41 copied**, **2 skipped by a rule** (paused; price moved too far), **1 recorded as not copyable** (coin not on Unichain). Median latency **2 s**, slowest **3 s**, from Base and Ethereum Sepolia. Each one is a Reactive transaction on Lasna plus a callback on Unichain.
+**65 leader trades** reached the hub through Reactive: **61 copied**, **3 skipped by a rule** (paused; price moved too far; no funds for that side), **1 recorded as not copyable** (coin not on Unichain). **19 of them** were made with Uniswap's own routers through the Ditto hook (18 copied, 1 skipped: no funds). Median latency **2 s**, slowest **3 s**, from Base and Ethereum Sepolia. Each one is a Reactive transaction on Lasna plus a callback on Unichain.
 
 Every row below is a leader swap on an origin chain, the Reactive Lasna transaction that turned it into a callback, and the Unichain transaction with the hub's decision. Latency is `Unichain block time − origin block time`. Both are on-chain, and the origin time travels inside the callback, so the hub records the latency itself in `TradeSeen`/`Copied`. Block times are whole seconds, so each figure is ±1 s.
 
@@ -77,7 +79,7 @@ Every row below is a leader swap on an origin chain, the Reactive Lasna transact
 | Base · Uniswap v4 | [buy 20 dUSD](https://sepolia.basescan.org/tx/0xc2140ff2d198d848c2729e0c62dfded06a0c3118e3b19470ea951575a58e7ceb) | [Lasna](https://lasna.reactscan.net/tx/0xb5562effe7bb1c28c89c51a10e2295c73e7bdcbc2a9d872e79cdaeed1ebbc25c) | [copied 10 dUSD](https://sepolia.uniscan.xyz/tx/0x3c50bd38f073a18acefb6e1528d78d23ac89b34c9a5cf19db3a3735369464723) | 2 s |
 | Base · Uniswap v4 | [sell 0.006 dETH](https://sepolia.basescan.org/tx/0x648ed55fb1d23f82c3ce06ae86530faba40ba4a3cd11978a13f0f97d5bc73f27) | [Lasna](https://lasna.reactscan.net/tx/0xa52a6c7ec90cdcb4d8b96d67dcf6f6283104926d12102cf5207a05c5fc0e9e42) | [copied 0.003 dETH](https://sepolia.uniscan.xyz/tx/0x702e2977590dfa4a03d9deeaee1df13ad2d2c49fa15e10e962c19b918e06b24a) | 2 s |
 
-That's one of each kind. **All 44 rows, every hash, are in [PROOF.md](PROOF.md).**
+That's one of each kind. **All 65 rows, every hash, are in [PROOF.md](PROOF.md).**
 
 The live page reads all of this straight from the three chains' logs, and new trades appear within seconds.
 
