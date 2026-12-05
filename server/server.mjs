@@ -5,7 +5,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createWalletClient, http as viemHttp, encodeFunctionData, parseEther } from "viem";
+import { createWalletClient, http as viemHttp, encodeFunctionData, encodeAbiParameters, parseEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia, unichainSepolia } from "viem/chains";
 
@@ -211,6 +211,22 @@ const perIp = new Map();
 let lastTrade = 0; let today = { day: "", n: 0 };
 const DAILY_CAP = Number(process.env.DITTO_DAILY_CAP || 20);
 
+// The leader trades like any Uniswap user: Uniswap's Universal Router (V4_SWAP: exact-in single, settle all, take all)
+// on the dUSD/dETH v4 pool that carries DittoCopyHook. The hook, not a Ditto router, names the trader for Reactive.
+const UR_ABI = [{ type: "function", name: "execute", stateMutability: "payable", inputs: [{ name: "commands", type: "bytes" }, { name: "inputs", type: "bytes[]" }, { name: "deadline", type: "uint256" }], outputs: [] }];
+function universalRouterSwap(buy, amount) {
+  const v = ADDR.uniswapV4.base; const usd = ADDR.base.dUSD, eth = ADDR.base.dETH;
+  const [c0, c1] = usd.toLowerCase() < eth.toLowerCase() ? [usd, eth] : [eth, usd];
+  const tokenIn = buy ? usd : eth, tokenOut = buy ? eth : usd;
+  const key = { currency0: c0, currency1: c1, fee: 3000, tickSpacing: 60, hooks: v.hook };
+  const p0 = encodeAbiParameters([{ type: "tuple", components: [{ name: "poolKey", type: "tuple", components: [{ name: "currency0", type: "address" }, { name: "currency1", type: "address" }, { name: "fee", type: "uint24" }, { name: "tickSpacing", type: "int24" }, { name: "hooks", type: "address" }] }, { name: "zeroForOne", type: "bool" }, { name: "amountIn", type: "uint128" }, { name: "amountOutMinimum", type: "uint128" }, { name: "hookData", type: "bytes" }] }],
+    [{ poolKey: key, zeroForOne: tokenIn.toLowerCase() === c0.toLowerCase(), amountIn: amount, amountOutMinimum: 0n, hookData: "0x" }]);
+  const p1 = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenIn, amount]);
+  const p2 = encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [tokenOut, 0n]);
+  const input = encodeAbiParameters([{ type: "bytes" }, { type: "bytes[]" }], ["0x060c0f", [p0, p1, p2]]);
+  return { to: v.universalRouter, gas: 600000n, data: encodeFunctionData({ abi: UR_ABI, functionName: "execute", args: ["0x10", [input], BigInt(Math.floor(Date.now() / 1000) + 300)] }) };
+}
+
 async function leaderTrade(ip) {
   if (!wallet) return [503, { error: "leader key not configured" }];
   const now = Date.now(); const day = new Date().toISOString().slice(0, 10);
@@ -221,7 +237,7 @@ async function leaderTrade(ip) {
   perIp.set(ip, now); lastTrade = now; today.n++;
   const buy = Math.random() < 0.7;
   const amount = buy ? parseEther(String(30 + Math.floor(Math.random() * 50))) : parseEther((0.01 + Math.floor(Math.random() * 3) / 100).toFixed(2));
-  const hash = await wallet.sendTransaction({ to: ADDR.uniswapV4?.base?.router || ADDR.base.pool, data: encodeFunctionData({ abi: POOL_ABI, functionName: "swap", args: [buy, amount, 0n, wallet.account.address] }) });
+  const hash = await wallet.sendTransaction(ADDR.uniswapV4?.base?.hook ? universalRouterSwap(buy, amount) : { to: ADDR.uniswapV4?.base?.router || ADDR.base.pool, data: encodeFunctionData({ abi: POOL_ABI, functionName: "swap", args: [buy, amount, 0n, wallet.account.address] }) });
   return [200, { ok: true, tx: hash, side: buy ? "buy" : "sell", amount: units(amount), sentAt: now }];
 }
 

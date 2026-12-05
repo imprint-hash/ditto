@@ -1,6 +1,6 @@
 # 〃 Ditto
 
-**Follow a trader's wallet. When they trade on Base or Ethereum, the same trade lands for you on Unichain's Uniswap v4 pool about 2–3 seconds later, at your size and inside your rules. You run no bot and no server, and your private key sits on no machine.**
+**Follow a trader's wallet. When they trade on Base or Ethereum, the same trade lands for you on Unichain's Uniswap v4 pool about 2–3 seconds later, at your size and inside your rules. You run no bot and no server, and your private key sits on no machine. The trader doesn't have to do anything special: they swap on Uniswap with any router, including the Universal Router the Uniswap app uses.**
 
 Reactive Omni Buildathon · track **Every Second Counts** · test networks and test tokens only.
 
@@ -17,17 +17,19 @@ Ditto turns the trader's swap itself into the trigger. Reactive Network sees tha
 
 | Piece | Chain | What it does |
 |---|---|---|
-| `DittoV4Router` | Base, Ethereum, Unichain | A small exact-input router for one Uniswap v4 pool. Every swap settles in the real `PoolManager` (`unlock` → `swap` → `sync`/`settle` → `take`). It exists because Uniswap's own `Swap` event names the contract that called the PoolManager, not the wallet that traded. The router emits `Swap(trader indexed, buy indexed, in, out, ts)` with the real trader, so Reactive can follow **one wallet**. |
+| `DittoCopyHook` | Base, Ethereum | **A Uniswap v4 hook (afterSwap only).** Uniswap's own `Swap` event names the contract that called the PoolManager (the Universal Router, an aggregator), never the wallet that traded. After every swap in its dUSD/dETH pool the hook emits `Swap(trader indexed, buy indexed, in, out, ts)` with the wallet that signed the transaction. So the leader trades through **any router** and Reactive still follows **one wallet**. It never changes the swap: no fee, no delta. Swaps in other pools that attach the hook are ignored. |
+| `DittoV4Router` | Base, Ethereum, Unichain | The first way in, still used for the copies on Unichain: a small exact-input router for one Uniswap v4 pool. Every swap settles in the real `PoolManager` (`unlock` → `swap` → `sync`/`settle` → `take`). It exists because Uniswap's own `Swap` event names the contract that called the PoolManager, not the wallet that traded. The router emits `Swap(trader indexed, buy indexed, in, out, ts)` with the real trader, so Reactive can follow **one wallet**. |
 | `DittoReactiveV2` | Reactive Lasna | Subscribes to the leader's swaps on every watched pool (`topic1 = leader`, so other traders cost nothing). For each one it asks for a callback to the hub with the origin chain, pool, amounts, time and tx hash. |
 | `DittoHubV3` | Unichain Sepolia | Holds each follower's funds and rules. On a callback it checks the market is routed to this chain, then for every follower either copies through Uniswap v4 or writes the reason it didn't. |
 
 ```
 Base Sepolia / Ethereum Sepolia        Reactive Lasna                       Unichain Sepolia
 ──────────────────────────────         ──────────────                       ────────────────
-Leader swaps via DittoV4Router  ──▶   DittoReactiveV2.react()       ──▶   Callback proxy → DittoHubV3.copyFrom()
-(settles in Uniswap v4                 filters: this pool, this wallet        route check → for each follower:
- PoolManager, emits Swap with          requestCallbackV_1_0(hub)               rules → swap in Uniswap v4
- the real trader)                                                              → Copied / Skipped / TradeNotCopied
+Leader swaps on Uniswap v4     ──▶   DittoReactiveV2.react()       ──▶   Callback proxy → DittoHubV3.copyFrom()
+with ANY router (Universal             filters: this hook, this wallet        route check → for each follower:
+Router, PoolSwapTest, …);              requestCallbackV_1_0(hub)               rules → swap in Uniswap v4
+DittoCopyHook emits Swap                                                       → Copied / Skipped / TradeNotCopied
+naming the real trader
 ```
 
 **Without Reactive** you would need a process polling two chains every block, holding a hot key to sign on a third, and staying up forever. With Ditto, the only always-on part is Reactive Network, and the hub only acts when Reactive's callback proxy calls it on behalf of Ditto's own reactive contract (`onlyServiceProvider` + the injected reactive address).
@@ -42,6 +44,17 @@ Set with `follow(sizeBps, maxPerTrade, maxSlippageBps, dUSD, dETH)` and changeab
 - **Pause / leave:** `setPaused(true)` stops copying; `unfollow()` returns all funds.
 - **Once only:** each origin tx is copied at most once.
 - **Up to 3 followers per hub** in this build, which keeps a callback within Reactive's gas budget.
+
+## The leader trades on normal Uniswap (Uniswap v4 hook)
+
+Before the hook, a leader had to trade through Ditto's own router to be followed. With `DittoCopyHook` the leader just trades on Uniswap. These two trades used Uniswap's own routers, not a Ditto contract:
+
+| Origin | Router the leader used | Leader | Reactive | Ditto on Unichain | Latency |
+|---|---|---|---|---|---|
+| Base Sepolia | **Universal Router** (the Uniswap app's router), `V4_SWAP` | [buy 40 dUSD](https://sepolia.basescan.org/tx/0x6f85ee27e11f50355233592b36f60af28ea9d308a862a9f368613c6bf7e0fc25) | [Lasna](https://lasna.reactscan.net/tx/0xbb10f74bd86b0f11ac7effdfc9cf2136af78fa1d316a6afc01d107437a039ed1) | [copied 20 dUSD](https://sepolia.uniscan.xyz/tx/0xda3fd32ab83d0655a8b0a74e98dd239126f956bb4fb428209bbbb7d31876d718) | 2 s |
+| Ethereum Sepolia | Uniswap's **PoolSwapTest** router | [buy 30 dUSD](https://sepolia.etherscan.io/tx/0x82c24f3f666d4fbb8065ba56ce46f8f233d1807a73aeb4072c906b957e690927) | [Lasna](https://lasna.reactscan.net/tx/0x955a13443f9bc2c8e4632059762f937b9ffbc9aa0af72783f9bebc7b29687a5e) | [copied 15 dUSD](https://sepolia.uniscan.xyz/tx/0xe7d0f8d86013780190feab9098392fc857c7ff22889bb73d13569808c9b54248) | 3 s |
+
+Adding the hook needed no new Reactive contract or hub: one `watch(chainId, hook)` on Lasna and one `setRoute(chainId, hook, true)` on Unichain per chain. Anything that emits the same `Swap(trader, …)` event can be plugged in the same way. The live page's **Make the leader trade** button now trades through the Universal Router too.
 
 ## When the coin isn't on Unichain
 
@@ -104,6 +117,9 @@ The leader made 30 trades on Base's Uniswap v4 pool (buys and sells, 22 s apart)
 | `DittoV4Router` (leader) | Base Sepolia (84532) | [`0xe7824CE34Ca33Da761db2e55bCDFA883840d6367`](https://sepolia.basescan.org/address/0xe7824CE34Ca33Da761db2e55bCDFA883840d6367) |
 | `DittoV4Router` (leader) | Ethereum Sepolia (11155111) | [`0x9c1F331563BD53A34096B5D45622f03fB2053fdF`](https://sepolia.etherscan.io/address/0x9c1F331563BD53A34096B5D45622f03fB2053fdF) |
 | Uniswap v4 `PoolManager` | Unichain / Base / Ethereum Sepolia | `0x00b036b5…62ac` / `0x05E73354…3408` / `0xE03A1074…3543` (Uniswap's official deployments) |
+| `DittoCopyHook` (Uniswap v4 hook) | Base Sepolia | [`0x60AdAf5260A1E9475e39C75B347b1Fe82cD20040`](https://sepolia.basescan.org/address/0x60AdAf5260A1E9475e39C75B347b1Fe82cD20040) (the address ends in `…0040`: afterSwap only) |
+| `DittoCopyHook` (Uniswap v4 hook) | Ethereum Sepolia | [`0x9d545ab3fafB37cD41109E46E67ab79b8e180040`](https://sepolia.etherscan.io/address/0x9d545ab3fafB37cD41109E46E67ab79b8e180040) |
+| Uniswap routers the leader used | Base / Ethereum Sepolia | Universal Router `0x492E6456…F184104` (Base); PoolSwapTest `0x9B6b46e2…7B6eEe` (Ethereum); Uniswap's official deployments |
 | Unichain v4 pool id | Unichain Sepolia | `0x2a02188b6338f977e4c17115c989113294ecb8d2f929c302e091c5537e90b8fe` (dUSD/dETH, 0.3%, tick spacing 60, no hook) |
 | dUSD / dETH (open-mint test tokens) | Unichain | `0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0` / `0xD32f5636Fe0D255554b6792C722c1aacD146Ded4` |
 | dUSD / dETH | Base | `0xa3533eF9c9BD7e6B2641fb5830Ae1A602a9ba8c0` / `0xA1b74fB32b55e629f99C1fC7594405c344a743D1` |
@@ -117,13 +133,14 @@ The leader made 30 trades on Base's Uniswap v4 pool (buys and sells, 22 s apart)
 
 ```bash
 git submodule update --init   # forge-std, reactive-lib-omni, Uniswap v4-core
-forge test --no-match-path "test/*.fork.t.sol"   # 42 unit tests
+forge test --no-match-path "test/*.fork.t.sol"   # 42 unit tests (48 with the fork tests)
 forge test --match-path test/DittoV4.fork.t.sol   # 2 tests against the real Uniswap v4 PoolManager (Unichain Sepolia fork)
+forge test --match-path test/DittoCopyHook.fork.t.sol   # 4 tests on a Base Sepolia fork: Universal Router and PoolSwapTest swaps name the wallet
 ```
 
 The unit tests cover: subscribing only to the leader; buys and sells on both origin chains becoming callbacks that carry their origin; other traders and unwatched pools ignored; copies at each follower's size; the per-trade cap; the price guard; pause; no double copy; untouched funds on a skip; unrouted markets recorded as not copied; only Reactive's proxy plus our reactive contract can trigger a copy; only the owner routes markets; follow, deposit, withdraw and unfollow. The fork tests swap through the real PoolManager, check that the router names the trader, and check that a hub copy that would get a worse price than allowed is refused with funds untouched.
 
-`script/deploy-v4.sh` deploys a router, starts the Uniswap v4 pool and adds liquidity on any chain. `server/server.mjs` serves the live page and builds the record from the chains' logs. `bench/race.mjs` is the bot race.
+`script/deploy-hook.sh` deploys the hook at a flag-matching CREATE2 address, creates its pool, adds liquidity and approves the leader on Uniswap's routers. `script/deploy-v4.sh` deploys a router, starts the Uniswap v4 pool and adds liquidity on any chain. `server/server.mjs` serves the live page and builds the record from the chains' logs. `bench/race.mjs` is the bot race.
 
 ## Costs seen on testnet
 
@@ -133,6 +150,6 @@ The unit tests cover: subscribing only to the leader; buys and sells on both ori
 ## Limits
 
 - Test networks and test tokens. Public test pools have no real liquidity, so the Uniswap v4 pools are ours (official PoolManager, our dUSD/dETH, full-range liquidity).
-- The leader must trade through `DittoV4Router` so that the swap names them. On mainnet the same reactive contract can follow any event that names the trader, for example a Uniswap v4 hook that emits the swapper; Uniswap's own `Swap` event alone is not enough.
+- The leader can trade with any router, but only in pools that carry `DittoCopyHook`, because Uniswap's own `Swap` event never names the wallet. A hook is chosen when a pool is created, so on mainnet this means Ditto-hooked pools (or a pool creator who adds it). The hook names the wallet that signed the transaction (`tx.origin`). A smart-contract wallet trading through a bundler shows up as the bundler, so it is not followed.
 - Ditto copies; it does not judge whether the trader is any good.
 - Up to 3 followers per hub in this build because of the callback gas budget. More followers means more hubs, not a new design.

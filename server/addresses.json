@@ -71,16 +71,40 @@
       "asset": "dETH",
       "copied": true,
       "venue": "Uniswap v4"
+    },
+    {
+      "chain": "base",
+      "chainId": 84532,
+      "pool": "0x60AdAf5260A1E9475e39C75B347b1Fe82cD20040",
+      "asset": "dETH",
+      "copied": true,
+      "venue": "Uniswap v4 (any router, Ditto hook)"
+    },
+    {
+      "chain": "ethereum",
+      "chainId": 11155111,
+      "pool": "0x9d545ab3fafB37cD41109E46E67ab79b8e180040",
+      "asset": "dETH",
+      "copied": true,
+      "venue": "Uniswap v4 (any router, Ditto hook)"
     }
   ],
   "uniswapV4": {
     "base": {
       "poolManager": "0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408",
-      "router": "0xe7824CE34Ca33Da761db2e55bCDFA883840d6367"
+      "router": "0xe7824CE34Ca33Da761db2e55bCDFA883840d6367",
+      "hook": "0x60AdAf5260A1E9475e39C75B347b1Fe82cD20040",
+      "universalRouter": "0x492E6456D9528771018DeB9E87ef7750EF184104",
+      "swapTest": "0x8B5bcC363ddE2614281aD875bad385E0A785D3B9",
+      "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
     },
     "ethereum": {
       "poolManager": "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
-      "router": "0x9c1F331563BD53A34096B5D45622f03fB2053fdF"
+      "router": "0x9c1F331563BD53A34096B5D45622f03fB2053fdF",
+      "hook": "0x9d545ab3fafB37cD41109E46E67ab79b8e180040",
+      "universalRouter": "0x3A9D48AB9751398BbFa63ad67599Bb04e4BdF98b",
+      "swapTest": "0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe",
+      "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
     },
     "unichain": {
       "poolManager": "0x00b036b58a818b1bc34d502d3fe730db729e62ac",
